@@ -22,3 +22,13 @@ Dalam pengerjaan. Riset, model data, dan fondasi desain sudah selesai; kode meny
 ## Lisensi
 
 MIT
+
+## Menjalankan
+
+Butuh Node 24 dan pnpm 11.
+
+```
+pnpm install
+pnpm test
+pnpm typecheck
+```
