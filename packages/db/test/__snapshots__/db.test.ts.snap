@@ -1,0 +1,12 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`today > matches the demo snapshot 1`] = `
+[
+  "reorder | Pesan 9 dus Minyak Goreng 2 L | Rp244.860 penjualan hilang bila terlambat",
+  "expiry | Keluarkan Susu UHT Full Cream 1 L batch UHT-1215Q lebih dulu | Rp204.000 modal bisa terbuang",
+  "reorder | Pesan 6 dus Mi Goreng Spesial 85 g | Rp128.415 penjualan hilang bila terlambat",
+  "reorder | Pesan 3 dus Kecap Manis 520 ml | Rp105.570 penjualan hilang bila terlambat",
+  "expiry | Keluarkan Roti Tawar Kupas batch RTI-1216R lebih dulu | Rp28.000 modal bisa terbuang",
+  "recount | Hitung ulang Sabun Mandi Batang 85 g | Rp7.200 selisih terakhir",
+]
+`;
