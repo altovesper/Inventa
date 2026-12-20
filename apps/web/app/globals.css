@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+/*
+  Inventa: utilitarian, dense, precise. One idea carried everywhere: the
+  ruled ledger. Hairline 1px rules instead of cards and shadows, mono labels
+  like a printed stock card, colour reserved for what needs action.
+*/
+@theme {
+  --font-display: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --color-paper: #f4f1ea;
+  --color-paper-sunken: #ebe6da;
+  --color-surface: #fbfaf6;
+  --color-ink: #1b2220;
+  --color-ink-2: #48504d;
+  --color-ink-3: #636a66;
+  --color-line: #d9d2c3;
+  --color-line-strong: #b5ac99;
+
+  --color-teal: #0e6b61;
+  --color-teal-hover: #0a5850;
+  --color-teal-weak: #dbeae5;
+  --color-rust: #ad4526;
+  --color-rust-weak: #f4e0d6;
+  --color-ochre: #8a5d00;
+  --color-ochre-weak: #f3e6c4;
+  --color-slate: #405068;
+  --color-slate-weak: #e1e5ec;
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-teal-weak);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Small uppercase mono label, the SCRIPTA family eyebrow. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+/* Skeleton shimmer, disabled when the user asks for less motion. */
+@utility skeleton {
+  background: linear-gradient(90deg, var(--color-paper-sunken) 0%, #f1ede4 50%, var(--color-paper-sunken) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: var(--radius-xs);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
