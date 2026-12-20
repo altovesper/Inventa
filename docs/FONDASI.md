@@ -81,23 +81,25 @@ Sapaan **kamu**, nada lugas dan teliti, angka selalu dengan satuan.
 
 ## 7. Base design
 
-**Kepribadian:** teliti, padat, utilitarian, seperti buku besar yang rapi. Gaya SCRIPTA disaring: garis 1 px, tanpa bayangan offset, kepadatan tinggi, angka tabular di mana-mana.
+**Kepribadian:** formal, teliti, rapi seperti formulir stok yang dicetak dengan baik. Diperbarui 20 Des 2026: versi garis 1 px tanpa karakter terasa generik, sedangkan gaya SCRIPTA penuh (bayangan offset, stempel miring, coretan) terlalu ramai untuk alat kerja. Inventa mengambil jalan tengah: kerangka keluarga SCRIPTA (kertas krem, label mono, garis tinta), dengan penampilan formal.
 
 | Token | Hex | Peran |
 |---|---|---|
-| `ink` | `#16202A` | Teks |
-| `paper` | `#F1F0EA` | Latar |
-| `sheet` | `#FFFFFF` | Tabel, kartu |
-| `teal` | `#0F6E6E` | Aksen utama, tombol, tautan |
-| `rust` | `#C4501B` | Mendesak, sisa hari < waktu tunggu |
-| `amber` | `#D99A00` | Perlu perhatian, akan kedaluwarsa |
-| `ok` | `#2F7D4F` | Aman |
-| `line` | `#DAD7CC` | Garis tabel |
-| `muted` | `#5E6670` | Teks pendukung |
-| Penanda tenant | `#0F6E6E`, `#7A4FB5`, `#B5651D` | Strip 4 px di header dan favicon per usaha |
+| `ink` | `#10231F` | Teks, garis kartu 1,5 px |
+| `paper` / `paper-deep` | `#F2EFE6` / `#E7E1D2` | Latar halaman |
+| `sheet` | `#FFFDF8` | Kartu, tabel, panel |
+| `pine` / `pine-deep` | `#0F3D37` / `#0A2C28` | Pita header |
+| `teal` / `teal-soft` | `#0E6B61` / `#DCECE7` | Aksi utama, baris terpilih, kepala tabel |
+| `rust` / `rust-soft` | `#B2421C` / `#F7E2D7` | Mendesak, terlambat, garis ganda total |
+| `ochre` / `ochre-soft` | `#8C5E00` / `#F6E8C3` | Kedaluwarsa |
+| `slate` / `slate-soft` | `#3C4C66` / `#E0E5EE` | Periksa stok, opname |
+| `brass` | `#E3B23C` | Garis tepi header, fokus papan ketik |
+| `muted` / `faint` | `#4C5A55` / `#6B7570` | Teks pendukung |
+| Penanda tenant | warna per usaha | Kotak inisial di header dan pemilih usaha |
 
-- **Huruf:** IBM Plex Sans (judul dan isi web aplikasi), Hanken Grotesk (landing), IBM Plex Mono (SKU, batch, angka buku besar).
-- **Komponen khas:** bar sisa hari (panjang = hari, tanda vertikal = waktu tunggu); tabel padat dengan baris 36 px, kolom bisa diurutkan, angka rata kanan; panel samping buku besar; layar hitung mobile dengan angka besar dan tombol +/-.
+- **Huruf:** IBM Plex Sans Condensed (judul dan angka besar), Hanken Grotesk (isi), IBM Plex Mono (label, SKU, batch, nominal di tabel).
+- **Aturan bentuk:** garis kartu 1,5 px warna tinta, sudut 4 sampai 6 px, bayangan hanya tipis untuk mengangkat kartu. Tidak ada bayangan offset, rotasi, atau coretan dekoratif.
+- **Komponen khas:** header pinus dengan garis kuningan; kartu "Rekap hari ini" bergaya nota yang barisnya sekaligus saringan; garis bawah ganda (akuntansi) hanya untuk angka total; lencana status mono berlatar lembut; panel detail dengan garis warna jenis tugas di atasnya; kartu stok (riwayat mutasi dengan saldo berjalan); bar sisa hari berbentuk pil.
 - **Mobile:** tab bawah Beranda, Pindai (tombol tengah), Opname, Produk. Pemindai membuka layar penuh dengan umpan balik getar.
 
 ## 8. Teknologi yang dipamerkan
