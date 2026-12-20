@@ -73,6 +73,8 @@ export interface ExpiryTask extends TaskBase {
   batchId: string;
   batchNo: string;
   qtyAtRisk: number;
+  /** Already past its date: pull it, do not sell it. */
+  expired: boolean;
 }
 
 export interface RecountTask extends TaskBase {
@@ -131,7 +133,9 @@ function reorderTasks({ today, products, forecasts, onOpenOrder, supplierNames }
       impactLabel: `${formatRupiah(impact)} penjualan hilang bila terlambat`,
       why: [
         `Rata-rata terjual ${formatNumber(f.avgDailyDemand)} ${p.baseUnit} per hari (28 hari terakhir, hari terbaru lebih berbobot).`,
-        `Stok sekarang cukup untuk ${formatNumber(daysLeft)} hari, habis ${formatDate(f.stockoutOn, { weekday: true })}.`,
+        daysLeft <= 0
+          ? `Stok sudah habis, jadi setiap hari tanpa barang adalah penjualan yang hilang.`
+          : `Stok sekarang cukup untuk ${formatNumber(daysLeft)} hari, habis ${formatDate(f.stockoutOn, { weekday: true })}.`,
         `Pemasok butuh ${p.leadTimeDays} hari, ditambah cadangan ${p.safetyDays} hari, jadi harus dipesan paling lambat ${formatDate(f.reorderBy, { weekday: true })}.`,
         emptyDaysIfOrderedToday > 0
           ? `Walau dipesan hari ini, rak tetap kosong sekitar ${emptyDaysIfOrderedToday} hari.`
@@ -176,6 +180,7 @@ function expiryTasks({ today, products, forecasts, batches }: TaskInput): Expiry
       batchId: b.batchId,
       batchNo: b.batchNo,
       qtyAtRisk,
+      expired,
       title: expired
         ? `Tarik ${p.name} batch ${b.batchNo} dari rak`
         : `Keluarkan ${p.name} batch ${b.batchNo} lebih dulu`,
