@@ -1,55 +1,70 @@
 @import "tailwindcss";
 
 /*
-  Inventa: utilitarian, dense, precise. One idea carried everywhere: the
-  ruled ledger. Hairline 1px rules instead of cards and shadows, mono labels
-  like a printed stock card, colour reserved for what needs action.
+  Inventa: formal and precise, like a well-printed stock form. A pine header,
+  crisp ink rules around every sheet, mono labels, and an accounting double
+  rule reserved for totals. Colour only marks what needs action.
 */
 @theme {
-  --font-display: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plex-condensed), "IBM Plex Sans Condensed", ui-sans-serif, sans-serif;
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
-  --color-paper: #f4f1ea;
-  --color-paper-sunken: #ebe6da;
-  --color-surface: #fbfaf6;
-  --color-ink: #1b2220;
-  --color-ink-2: #48504d;
-  --color-ink-3: #636a66;
-  --color-line: #d9d2c3;
-  --color-line-strong: #b5ac99;
+  --color-ink: #10231f;
+  --color-muted: #4c5a55;
+  --color-faint: #6b7570;
+  --color-paper: #f2efe6;
+  --color-paper-deep: #e7e1d2;
+  --color-sheet: #fffdf8;
+  --color-line: #d4ccba;
+  --color-line-soft: #e6e0d1;
 
+  --color-pine: #0f3d37;
+  --color-pine-deep: #0a2c28;
   --color-teal: #0e6b61;
-  --color-teal-hover: #0a5850;
-  --color-teal-weak: #dbeae5;
-  --color-rust: #ad4526;
-  --color-rust-weak: #f4e0d6;
-  --color-ochre: #8a5d00;
-  --color-ochre-weak: #f3e6c4;
-  --color-slate: #405068;
-  --color-slate-weak: #e1e5ec;
+  --color-teal-bright: #1f8f81;
+  --color-teal-soft: #dcece7;
+  --color-rust: #b2421c;
+  --color-rust-soft: #f7e2d7;
+  --color-ochre: #8c5e00;
+  --color-ochre-soft: #f6e8c3;
+  --color-slate: #3c4c66;
+  --color-slate-soft: #e0e5ee;
+  --color-brass: #e3b23c;
 
-  --radius-xs: 2px;
-  --radius-sm: 3px;
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --shadow-ink-sm: 0 1px 0 #10231f14;
+  --shadow-ink: 0 1px 0 #10231f1f;
+  --shadow-ink-lg: 0 1px 0 #10231f14, 0 12px 28px -20px #10231f59;
+  --shadow-teal-lg: 0 14px 30px -16px #10231f80;
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
   html {
-    background: var(--color-paper);
+    background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: 14px;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
   ::selection {
-    background: var(--color-teal-weak);
+    background: var(--color-brass);
+    color: var(--color-ink);
   }
   :focus-visible {
-    outline: 2px solid var(--color-teal);
+    outline: 3px solid var(--color-brass);
     outline-offset: 2px;
-    border-radius: var(--radius-xs);
   }
   button {
     cursor: pointer;
@@ -64,19 +79,93 @@
   font-feature-settings: "tnum" 1;
 }
 
-/* Small uppercase mono label, the SCRIPTA family eyebrow. */
+/* Mono label with a rust rule under it: the family eyebrow. */
 @utility eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-teal);
+}
+
+/* Plain mono caption, for table heads and small labels. */
+@utility label-mono {
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-ink-3);
+  color: var(--color-muted);
+}
+
+/* Ink-ruled sheet with a hard shadow. */
+@utility sheet {
+  background: var(--color-sheet);
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-ink-lg);
+}
+
+/* Accounting double rule under a total. */
+@utility tally {
+  text-decoration-line: underline;
+  text-decoration-style: double;
+  text-decoration-color: var(--color-rust);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: none;
+}
+
+/* Thin rule under the header, the brass edge of the cover. */
+@utility barcode {
+  height: 3px;
+  background: var(--color-brass);
+}
+
+/* Status badge: soft fill, thin rule, mono caps. */
+@utility stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  background: color-mix(in srgb, currentColor 9%, var(--color-sheet));
+  border-radius: var(--radius-xs);
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition:
+    background-color 120ms,
+    transform 60ms,
+    box-shadow 60ms;
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(1px);
+  }
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: 0.45;
+  }
 }
 
 /* Skeleton shimmer, disabled when the user asks for less motion. */
 @utility skeleton {
-  background: linear-gradient(90deg, var(--color-paper-sunken) 0%, #f1ede4 50%, var(--color-paper-sunken) 100%);
+  background: linear-gradient(90deg, var(--color-paper-deep) 0%, #f3eee2 50%, var(--color-paper-deep) 100%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
   border-radius: var(--radius-xs);

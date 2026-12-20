@@ -12,22 +12,37 @@ import { useTenant } from "@/lib/tenant";
 import { EmptyState, ErrorState, Eyebrow, Kbd, Skeleton, cx } from "./ui";
 
 type SortKey = "name" | "onHand" | "daysLeft" | "stockValue";
+type Status = "all" | "reorder" | "ordered" | "ok";
 
 const COLUMNS: { key: SortKey | null; label: string; align: "left" | "right"; width: string }[] = [
-  { key: "name", label: "Produk", align: "left", width: "minmax(260px,2.2fr)" },
+  { key: "name", label: "Produk", align: "left", width: "minmax(250px,2.2fr)" },
   { key: null, label: "Kategori", align: "left", width: "minmax(120px,1fr)" },
-  { key: "onHand", label: "Stok", align: "right", width: "110px" },
-  { key: "daysLeft", label: "Sisa hari", align: "left", width: "232px" },
-  { key: null, label: "Pesan sebelum", align: "left", width: "136px" },
+  { key: "onHand", label: "Stok", align: "right", width: "116px" },
+  { key: "daysLeft", label: "Sisa hari", align: "left", width: "196px" },
+  { key: null, label: "Pesan sebelum", align: "left", width: "140px" },
   { key: null, label: "Pemasok", align: "left", width: "minmax(150px,1.2fr)" },
-  { key: "stockValue", label: "Nilai stok", align: "right", width: "120px" },
+  { key: "stockValue", label: "Nilai stok", align: "right", width: "130px" },
 ];
 const GRID = COLUMNS.map((c) => c.width).join(" ");
+
+function statusOf(p: ProductRow, today: string): Exclude<Status, "all"> {
+  if (p.onOrder > 0) return "ordered";
+  if (p.forecast.reorderBy !== null && p.forecast.reorderBy <= today) return "reorder";
+  return "ok";
+}
+
+const STATUS_LABEL: Record<Status, string> = {
+  all: "Semua",
+  reorder: "Perlu dipesan",
+  ordered: "Dalam pesanan",
+  ok: "Aman",
+};
 
 export function ProductsScreen() {
   const { today } = useTenant();
   const params = useSearchParams();
   const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<Status>("all");
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "daysLeft", dir: 1 });
   const [openId, setOpenId] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -41,7 +56,9 @@ export function ProductsScreen() {
     if (!view) return [];
     const q = query.trim().toLowerCase();
     const filtered = view.products.filter(
-      (p) => !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.barcode ?? "").includes(q),
+      (p) =>
+        (status === "all" || statusOf(p, view.today) === status) &&
+        (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.barcode ?? "").includes(q)),
     );
     const value = (p: ProductRow): number | string => {
       if (sort.key === "name") return p.name;
@@ -54,25 +71,64 @@ export function ProductsScreen() {
       const cmp = typeof va === "string" ? va.localeCompare(vb as string, "id") : (va as number) - (vb as number);
       return cmp * sort.dir || a.name.localeCompare(b.name, "id");
     });
-  }, [view, query, sort]);
+  }, [view, query, sort, status]);
 
   if (today.status !== "ready") return <ProductsSkeleton />;
   const v = today.data;
   const open = v.products.find((p) => p.id === openId) ?? null;
-  const urgent = v.products.filter((p) => p.forecast.reorderBy !== null && p.forecast.reorderBy <= v.today && p.onOrder === 0).length;
+  const counts: Record<Status, number> = { all: v.products.length, reorder: 0, ordered: 0, ok: 0 };
+  for (const p of v.products) counts[statusOf(p, v.today)]++;
+  const shownValue = rows.reduce((s, p) => s + p.stockValue, 0);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex items-end justify-between gap-8 border-b border-line pb-6">
+      <section className="flex items-end justify-between gap-12">
         <div>
-          <Eyebrow>Produk</Eyebrow>
-          <h1 className="mt-2 font-display text-[28px] font-semibold leading-9 tracking-[-0.015em]">
-            {formatNumber(v.products.length)} produk, {urgent} perlu dipesan
+          <Eyebrow>Produk · {formatNumber(v.products.length)} aktif</Eyebrow>
+          <h1 className="mt-4 text-[40px] font-bold leading-[1.08] tracking-[-0.015em]">
+            {counts.reorder === 0 ? (
+              <>
+                Semua stok aman.
+              </>
+            ) : (
+              <>
+                {counts.reorder} produk perlu dipesan.
+              </>
+            )}
           </h1>
-          <p className="mt-1.5 text-[15px] text-ink-2">Diurutkan dari yang paling cepat habis. Klik baris untuk melihat asal angkanya.</p>
+          <p className="mt-4 max-w-[640px] text-[16px] leading-7 text-muted">
+            Diurutkan dari yang paling cepat habis. Klik satu baris untuk membuka kartu stoknya: setiap angka bisa ditelusuri ke
+            mutasi yang membentuknya.
+          </p>
         </div>
-        <label className="flex h-9 w-80 items-center gap-2 border border-line-strong bg-surface px-3 focus-within:border-teal">
-          <Search aria-hidden size={15} className="text-ink-3" />
+      </section>
+
+      <div className="mt-9 flex items-center gap-4">
+        <div role="group" aria-label="Saring menurut status" className="flex rounded-md border-[1.5px] border-ink bg-sheet p-1 ">
+          {(Object.keys(STATUS_LABEL) as Status[]).map((s) => {
+            const active = status === s;
+            return (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setStatus(s)}
+                className={cx(
+                  "flex h-8 items-center gap-2 rounded-sm px-3 text-[13px] font-bold transition-colors duration-150",
+                  active ? "bg-ink text-sheet" : "text-muted hover:bg-teal-soft hover:text-ink",
+                )}
+              >
+                {s === "reorder" ? <span aria-hidden className="size-2 rounded-full bg-rust" /> : null}
+                {s === "ordered" ? <span aria-hidden className="size-2 rounded-full bg-teal-bright" /> : null}
+                {STATUS_LABEL[s]}
+                <span className={cx("font-mono text-[11px] tabular", active ? "text-sheet/75" : "text-faint")}>{counts[s]}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <label className="ml-auto flex h-11 w-[340px] items-center gap-2.5 rounded-md border-[1.5px] border-ink bg-sheet px-3  focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brass">
+          <Search aria-hidden size={16} strokeWidth={2.25} className="text-muted" />
           <span className="sr-only">Cari produk</span>
           <input
             ref={searchRef}
@@ -80,29 +136,40 @@ export function ProductsScreen() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
             placeholder="Nama, SKU, atau barcode"
-            className="h-full flex-1 bg-transparent text-[14px] outline-none placeholder:text-ink-3"
+            className="h-full flex-1 bg-transparent text-[14px] outline-none placeholder:text-faint"
           />
-          <Kbd>/</Kbd>
+          {query ? (
+            <button type="button" aria-label="Kosongkan pencarian" onClick={() => setQuery("")} className="text-muted hover:text-ink">
+              <X size={16} strokeWidth={2.5} />
+            </button>
+          ) : (
+            <Kbd>/</Kbd>
+          )}
         </label>
       </div>
 
-      <div role="table" aria-label="Daftar produk" aria-rowcount={rows.length} className="text-[13px]">
-        <div role="row" className="grid h-10 items-center border-b border-line-strong" style={{ gridTemplateColumns: GRID }}>
+      <div role="table" aria-label="Daftar produk" aria-rowcount={rows.length} className="sheet mt-5 overflow-hidden text-[13.5px]">
+        <div role="row" className="grid h-11 items-center border-b-[1.5px] border-ink bg-teal-soft px-5" style={{ gridTemplateColumns: GRID }}>
           {COLUMNS.map((c, i) => {
             const active = c.key !== null && sort.key === c.key;
             return (
-              <div key={c.label} role="columnheader" aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : undefined} className={cx("px-3", i === 0 && "pl-0", c.align === "right" && "text-right")}>
+              <div
+                key={c.label}
+                role="columnheader"
+                aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
+                className={cx("px-3", i === 0 && "pl-0", i === COLUMNS.length - 1 && "pr-0", c.align === "right" && "text-right")}
+              >
                 {c.key ? (
                   <button
                     type="button"
                     onClick={() => setSort((s) => ({ key: c.key!, dir: s.key === c.key ? ((-s.dir) as 1 | -1) : 1 }))}
-                    className={cx("eyebrow inline-flex items-center gap-1 whitespace-nowrap hover:text-ink", active && "text-ink")}
+                    className={cx("label-mono inline-flex items-center gap-1 whitespace-nowrap hover:text-ink", active && "text-ink")}
                   >
                     {c.label}
-                    {active ? sort.dir === 1 ? <ArrowUp size={11} /> : <ArrowDown size={11} /> : null}
+                    {active ? sort.dir === 1 ? <ArrowUp size={12} strokeWidth={2.5} /> : <ArrowDown size={12} strokeWidth={2.5} /> : null}
                   </button>
                 ) : (
-                  <span className="eyebrow whitespace-nowrap">{c.label}</span>
+                  <span className="label-mono whitespace-nowrap">{c.label}</span>
                 )}
               </div>
             );
@@ -110,8 +177,11 @@ export function ProductsScreen() {
         </div>
 
         {rows.length === 0 ? (
-          <div className="pt-8">
-            <EmptyState title="Tidak ada produk yang cocok" body={`Tidak ada nama, SKU, atau barcode yang mengandung “${query}”.`} />
+          <div className="p-8">
+            <EmptyState
+              title="Tidak ada produk yang cocok"
+              body={query ? `Tidak ada nama, SKU, atau barcode yang mengandung “${query}”.` : "Tidak ada produk dengan status ini."}
+            />
           </div>
         ) : (
           rows.map((p) => (
@@ -121,19 +191,21 @@ export function ProductsScreen() {
               role="row"
               onClick={() => setOpenId(p.id)}
               className={cx(
-                "grid h-12 w-full items-center border-b border-line text-left transition-colors duration-100 hover:bg-surface",
-                openId === p.id && "bg-surface",
+                "grid h-[60px] w-full items-center border-b-[1.5px] border-ink/12 px-5 text-left transition-colors duration-100 hover:bg-teal-soft/50",
+                openId === p.id && "bg-teal-soft/70",
               )}
               style={{ gridTemplateColumns: GRID }}
             >
               <span role="cell" className="min-w-0 pr-3">
-                <span className="block truncate font-medium text-ink">{p.name}</span>
-                <span className="block font-mono text-[11px] text-ink-3">{p.sku}</span>
+                <span className="block truncate font-bold">{p.name}</span>
+                <span className="block font-mono text-[11px] text-muted">{p.sku}</span>
               </span>
-              <span role="cell" className="truncate px-3 text-ink-2">{p.categoryName}</span>
+              <span role="cell" className="truncate px-3 text-muted">
+                {p.categoryName}
+              </span>
               <span role="cell" className="px-3 text-right tabular">
-                <span className={cx(p.onHand <= 0 && "font-semibold text-rust")}>{formatNumber(p.onHand)}</span>{" "}
-                <span className="text-ink-3">{p.baseUnit}</span>
+                <span className={cx("font-display text-[16px] font-bold", p.onHand <= 0 && "text-rust")}>{formatNumber(p.onHand)}</span>{" "}
+                <span className="text-muted">{p.baseUnit}</span>
               </span>
               <span role="cell" className="px-3">
                 <DaysLeft product={p} />
@@ -141,14 +213,27 @@ export function ProductsScreen() {
               <span role="cell" className="px-3">
                 <ReorderBy product={p} today={v.today} />
               </span>
-              <span role="cell" className="truncate px-3 text-ink-2">{p.supplierName ?? "—"}</span>
-              <span role="cell" className="px-3 pr-0 text-right tabular text-ink-2">{formatRupiah(p.stockValue)}</span>
+              <span role="cell" className="truncate px-3 text-muted">
+                {p.supplierName ?? "—"}
+              </span>
+              <span role="cell" className="pl-3 text-right font-mono text-[13px] tabular">
+                {formatRupiah(p.stockValue)}
+              </span>
             </button>
           ))
         )}
+
+        {rows.length > 0 ? (
+          <div className="flex items-baseline justify-between bg-paper px-5 py-3.5">
+            <span className="text-[13.5px]">
+              <strong>Nilai stok</strong> <span className="text-muted">dari {rows.length} produk yang tampil, dihitung dengan harga modal rata-rata</span>
+            </span>
+            <span className="tally font-display text-[22px] font-bold tabular">{formatRupiah(shownValue)}</span>
+          </div>
+        ) : null}
       </div>
 
-      <AnimatePresence>{open ? <LedgerDrawer key={open.id} product={open} today={v.today} onClose={() => setOpenId(null)} /> : null}</AnimatePresence>
+      <AnimatePresence>{open ? <LedgerDrawer key={open.id} product={open} onClose={() => setOpenId(null)} /> : null}</AnimatePresence>
     </MotionConfig>
   );
 }
@@ -165,38 +250,34 @@ function urgency(p: ProductRow): "out" | "late" | "soon" | "ok" | "none" {
 function DaysLeft({ product }: { product: ProductRow }) {
   const d = product.forecast.daysLeft;
   const level = urgency(product);
-  if (d === null) return <span className="text-ink-3">Tidak bergerak</span>;
+  if (d === null) return <span className="text-muted">Tidak bergerak</span>;
   const width = Math.min(1, d / 30) * 100;
+  const red = level === "out" || level === "late";
   return (
     <span className="flex items-center gap-2.5 whitespace-nowrap">
-      <span className="relative h-1.5 w-24 bg-paper-sunken" aria-hidden>
+      <span className="relative h-3 w-[88px] overflow-hidden rounded-full border-[1.5px] border-ink bg-sheet" aria-hidden>
         <span
-          className={cx(
-            "absolute inset-y-0 left-0",
-            level === "out" || level === "late" ? "bg-rust" : level === "soon" ? "bg-ochre" : "bg-teal/50",
-          )}
-          style={{ width: `${Math.max(width, level === "out" ? 0 : 3)}%` }}
+          className={cx("absolute inset-y-0 left-0", red ? "bg-rust" : level === "soon" ? "bg-brass" : "bg-teal")}
+          style={{ width: `${level === "out" ? 0 : Math.max(width, 6)}%` }}
         />
       </span>
-      <span className={cx("tabular", level === "out" || level === "late" ? "font-medium text-rust" : "text-ink-2")}>
-        {level === "out" ? "Habis" : `${formatNumber(d)} hr`}
-      </span>
-      {product.onOrder > 0 ? <span className="rounded-xs bg-teal-weak px-1.5 py-px text-[11px] text-teal">dipesan</span> : null}
+      <span className={cx("tabular", red ? "font-bold text-rust" : "text-ink")}>{level === "out" ? "Habis" : `${formatNumber(d)} hari`}</span>
     </span>
   );
 }
 
 function ReorderBy({ product, today }: { product: ProductRow; today: string }) {
   const by = product.forecast.reorderBy;
-  if (!by) return <span className="text-ink-3">—</span>;
+  if (product.onOrder > 0) return <span className="stamp text-teal">Dipesan</span>;
+  if (!by) return <span className="text-faint">—</span>;
   const days = daysBetween(today, by);
-  if (product.onOrder > 0) return <span className="text-ink-3">{formatDate(by)}</span>;
-  if (days < 0) return <span className="font-medium text-rust">Lewat {-days} hr</span>;
-  if (days === 0) return <span className="font-medium text-rust">Hari ini</span>;
-  return <span className="tabular text-ink-2">{formatDate(by)}</span>;
+  if (days < 0) return <span className="stamp text-rust">Lewat {-days} hari</span>;
+  if (days === 0) return <span className="stamp text-rust">Hari ini</span>;
+  return <span className="tabular text-muted">{formatDate(by)}</span>;
 }
 
-type TraceRow = {
+interface TraceRow {
+  [key: string]: unknown;
   id: string;
   occurred_at: string;
   type: "receipt" | "issue" | "adjustment" | "transfer" | "stocktake" | "reversal";
@@ -206,7 +287,7 @@ type TraceRow = {
   actor: string;
   delta: string;
   balance: string;
-};
+}
 
 async function loadTrace(tx: Tx, productId: string): Promise<{ rows: TraceRow[]; total: number }> {
   const result = await tx.execute<TraceRow>(sql`
@@ -224,17 +305,24 @@ async function loadTrace(tx: Tx, productId: string): Promise<{ rows: TraceRow[];
   return { rows: result.rows.slice(0, 80), total: result.rows.length };
 }
 
-const TYPE_LABEL: Record<TraceRow["type"], string> = {
-  receipt: "Stok masuk",
-  issue: "Stok keluar",
-  adjustment: "Penyesuaian",
-  transfer: "Pindah gudang",
-  stocktake: "Opname",
-  reversal: "Koreksi",
-};
-const REASON_LABEL = { sale: "Penjualan", usage: "Pemakaian", damaged: "Rusak", expired: "Kedaluwarsa" } as const;
+function movementLabel(r: TraceRow): { label: string; tone: string } {
+  if (r.type === "issue") {
+    if (r.issue_reason === "expired") return { label: "Kedaluwarsa", tone: "text-rust" };
+    if (r.issue_reason === "damaged") return { label: "Rusak", tone: "text-rust" };
+    if (r.issue_reason === "usage") return { label: "Pemakaian", tone: "text-ink" };
+    return { label: "Penjualan", tone: "text-ink" };
+  }
+  return {
+    receipt: { label: "Masuk", tone: "text-teal" },
+    adjustment: { label: "Penyesuaian", tone: "text-ochre" },
+    transfer: { label: "Pindah", tone: "text-slate" },
+    stocktake: { label: "Opname", tone: "text-slate" },
+    reversal: { label: "Koreksi", tone: "text-ochre" },
+  }[r.type] ?? { label: r.type, tone: "text-ink" };
+}
 
-function LedgerDrawer({ product, today, onClose }: { product: ProductRow; today: string; onClose: () => void }) {
+/** The stock card: every movement of one product, newest first, with the running balance. */
+function LedgerDrawer({ product, onClose }: { product: ProductRow; onClose: () => void }) {
   const { tenant } = useTenant();
   const trace = useTenantQuery(tenant.id, (tx) => loadTrace(tx, product.id), [product.id]);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -256,56 +344,64 @@ function LedgerDrawer({ product, today, onClose }: { product: ProductRow; today:
         exit={{ opacity: 0 }}
         transition={{ duration: 0.16 }}
         onClick={onClose}
-        className="fixed inset-0 z-30 bg-ink/15"
+        className="fixed inset-0 z-30 bg-ink/35"
       />
       <motion.section
         role="dialog"
         aria-modal="true"
         aria-labelledby="ledger-title"
-        initial={{ x: 32, opacity: 0 }}
+        initial={{ x: 40, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        exit={{ x: 32, opacity: 0 }}
+        exit={{ x: 40, opacity: 0 }}
         transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-        className="fixed inset-y-0 right-0 z-40 flex w-[560px] flex-col border-l border-line-strong bg-paper"
+        className="fixed bottom-4 right-4 top-4 z-40 flex w-[600px] flex-col overflow-hidden rounded-md border-[1.5px] border-ink bg-sheet shadow-[var(--shadow-ink-lg)]"
       >
-        <header className="border-b border-line px-6 pb-5 pt-5">
+        <header className="border-b-[1.5px] border-ink/15 border-t-[6px] border-t-teal bg-paper px-6 pb-5 pt-4">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <Eyebrow>
-                {product.sku} · {product.categoryName}
-              </Eyebrow>
-              <h2 id="ledger-title" className="mt-1.5 font-display text-[20px] font-semibold leading-7">
+              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-teal">
+                Kartu stok · {product.sku} · {product.categoryName}
+              </p>
+              <h2 id="ledger-title" className="mt-1 text-[28px] font-bold leading-8">
                 {product.name}
               </h2>
             </div>
-            <button ref={closeRef} type="button" onClick={onClose} aria-label="Tutup" className="rounded-xs p-1.5 text-ink-3 hover:bg-paper-sunken hover:text-ink">
-              <X size={18} />
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup kartu stok"
+              className="rounded-sm border-[1.5px] border-ink/30 p-1.5 text-ink hover:bg-sheet"
+            >
+              <X size={18} strokeWidth={2.5} />
             </button>
           </div>
-          <dl className="mt-4 grid grid-cols-4 divide-x divide-line border border-line bg-surface">
-            <DrawerStat label="Stok" value={`${formatNumber(product.onHand)} ${product.baseUnit}`} />
-            <DrawerStat label="Terjual per hari" value={formatNumber(f.avgDailyDemand)} />
-            <DrawerStat label="Sisa hari" value={f.daysLeft === null ? "—" : formatNumber(f.daysLeft)} />
-            <DrawerStat label="Pesan sebelum" value={f.reorderBy ? formatDate(f.reorderBy) : "—"} />
-          </dl>
-          <p className="mt-3 text-[12px] leading-4 text-ink-3">
-            Angka stok tidak pernah diketik langsung. {formatNumber(product.onHand)} {product.baseUnit} adalah jumlah semua mutasi di
-            bawah ini{trace.status === "ready" ? ` (${formatNumber(trace.data.total)} mutasi)` : ""}. Keyakinan prakiraan:{" "}
-            {{ low: "rendah", medium: "sedang", high: "tinggi" }[f.confidence]}.
-          </p>
         </header>
 
+        <dl className="grid grid-cols-4 divide-x-[1.5px] divide-ink/10 border-b-[1.5px] border-ink">
+          <DrawerStat label="Stok sekarang" value={`${formatNumber(product.onHand)} ${product.baseUnit}`} strong />
+          <DrawerStat label="Terjual / hari" value={formatNumber(f.avgDailyDemand)} />
+          <DrawerStat label="Sisa hari" value={f.daysLeft === null ? "—" : formatNumber(f.daysLeft)} />
+          <DrawerStat label="Pesan sebelum" value={f.reorderBy ? formatDate(f.reorderBy) : "—"} />
+        </dl>
+        <p className="border-b-[1.5px] border-ink/12 bg-paper px-6 py-3 text-[13px] leading-5 text-muted">
+          Angka stok tidak pernah diketik langsung. <strong className="text-ink">{formatNumber(product.onHand)} {product.baseUnit}</strong>{" "}
+          adalah jumlah semua mutasi di bawah
+          {trace.status === "ready" ? ` (${formatNumber(trace.data.total)} mutasi)` : ""}. Keyakinan prakiraan{" "}
+          {{ low: "rendah", medium: "sedang", high: "tinggi" }[f.confidence]}.
+        </p>
+
         <div className="flex-1 overflow-y-auto">
-          <div className="sticky top-0 grid grid-cols-[92px_1fr_72px_72px] border-b border-line bg-paper px-6 py-2">
-            <span className="eyebrow">Waktu</span>
-            <span className="eyebrow">Mutasi</span>
-            <span className="eyebrow text-right">Jumlah</span>
-            <span className="eyebrow text-right">Saldo</span>
+          <div className="sticky top-0 grid grid-cols-[96px_1fr_76px_76px] border-b-[1.5px] border-ink bg-teal-soft px-6 py-2">
+            <span className="label-mono">Tanggal</span>
+            <span className="label-mono">Mutasi</span>
+            <span className="label-mono text-right">Jumlah</span>
+            <span className="label-mono text-right">Saldo</span>
           </div>
           {trace.status === "loading" ? (
             <div className="space-y-3 px-6 py-4">
               {Array.from({ length: 8 }, (_, i) => (
-                <Skeleton key={i} className="h-8 w-full" />
+                <Skeleton key={i} className="h-9 w-full" />
               ))}
             </div>
           ) : trace.status === "error" ? (
@@ -316,46 +412,47 @@ function LedgerDrawer({ product, today, onClose }: { product: ProductRow; today:
             <ol>
               {trace.data.rows.map((r) => {
                 const delta = Number(r.delta);
-                const when = r.occurred_at.slice(0, 10);
-                const label = r.type === "issue" && r.issue_reason ? REASON_LABEL[r.issue_reason] : TYPE_LABEL[r.type];
+                const kind = movementLabel(r);
                 return (
-                  <li key={r.id} className="grid grid-cols-[92px_1fr_72px_72px] items-baseline border-b border-line px-6 py-2.5 text-[13px]">
-                    <span className="font-mono text-[11px] text-ink-3">{formatDate(when)}</span>
+                  <li
+                    key={r.id}
+                    className="grid grid-cols-[96px_1fr_76px_76px] items-center border-b-[1.5px] border-ink/10 px-6 py-2.5 text-[13.5px]"
+                  >
+                    <span className="font-mono text-[11.5px] text-muted">{formatDate(r.occurred_at.slice(0, 10))}</span>
                     <span className="min-w-0 pr-3">
-                      <span className={cx("font-medium", r.type === "reversal" && "text-slate")}>{label}</span>
-                      <span className="block truncate text-[12px] text-ink-3">
+                      <span className={cx("stamp scale-95 origin-left", kind.tone)}>{kind.label}</span>
+                      <span className="mt-0.5 block truncate text-[12px] text-muted">
                         {r.actor}
                         {r.reference ? ` · ${r.reference}` : ""}
                         {r.note ? ` · ${r.note}` : ""}
                       </span>
                     </span>
-                    <span className={cx("text-right tabular", delta > 0 ? "text-teal" : "text-ink")}>
+                    <span className={cx("text-right font-mono tabular", delta > 0 ? "font-medium text-teal" : "text-ink")}>
                       {delta > 0 ? "+" : ""}
                       {formatNumber(delta)}
                     </span>
-                    <span className="text-right font-medium tabular">{formatNumber(Number(r.balance))}</span>
+                    <span className="text-right font-display text-[16px] font-bold tabular">{formatNumber(Number(r.balance))}</span>
                   </li>
                 );
               })}
               {trace.data.total > trace.data.rows.length ? (
-                <li className="px-6 py-4 text-[12px] text-ink-3">
+                <li className="px-6 py-4 text-[12.5px] text-muted">
                   {formatNumber(trace.data.total - trace.data.rows.length)} mutasi lebih lama tidak ditampilkan.
                 </li>
               ) : null}
             </ol>
           )}
         </div>
-        <p className="sr-only">Hari ini {formatDate(today)}</p>
       </motion.section>
     </>
   );
 }
 
-function DrawerStat({ label, value }: { label: string; value: string }) {
+function DrawerStat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className="px-3 py-2.5">
-      <dt className="eyebrow">{label}</dt>
-      <dd className="mt-0.5 font-display text-[15px] font-semibold tabular">{value}</dd>
+    <div className={cx("px-4 py-3", strong && "bg-brass/25")}>
+      <dt className="label-mono text-[10px]">{label}</dt>
+      <dd className="mt-0.5 font-display text-[19px] font-bold tabular">{value}</dd>
     </div>
   );
 }
@@ -363,18 +460,22 @@ function DrawerStat({ label, value }: { label: string; value: string }) {
 function ProductsSkeleton() {
   return (
     <div aria-busy="true" aria-label="Memuat produk">
-      <div className="space-y-3 border-b border-line pb-6">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-8 w-[360px]" />
-        <Skeleton className="h-4 w-[420px]" />
+      <Skeleton className="h-4 w-44" />
+      <Skeleton className="mt-5 h-12 w-[520px]" />
+      <Skeleton className="mt-4 h-5 w-[560px]" />
+      <div className="mt-9 flex justify-between">
+        <Skeleton className="h-11 w-[460px]" />
+        <Skeleton className="h-11 w-[340px]" />
       </div>
-      {Array.from({ length: 12 }, (_, i) => (
-        <div key={i} className="flex h-12 items-center gap-6 border-b border-line">
-          <Skeleton className="h-4 w-64" />
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="ml-auto h-3 w-40" />
-        </div>
-      ))}
+      <div className="mt-5 rounded-md border-[1.5px] border-ink/15">
+        {Array.from({ length: 10 }, (_, i) => (
+          <div key={i} className="flex h-[60px] items-center gap-6 border-b-[1.5px] border-ink/10 px-5">
+            <Skeleton className="h-4 w-64" />
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="ml-auto h-3 w-40" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
