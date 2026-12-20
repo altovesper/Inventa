@@ -1,5 +1,9 @@
-import { redirect } from "next/navigation";
+import { Landing } from "@/components/landing/landing";
+import { loadLandingData } from "@/lib/landing-data";
 
-export default function Home() {
-  redirect("/app");
+export const dynamic = "force-static";
+
+export default async function Home() {
+  const data = await loadLandingData();
+  return <Landing data={data} />;
 }
