@@ -136,7 +136,7 @@ function reorderTasks({ today, products, forecasts, onOpenOrder, supplierNames }
         emptyDaysIfOrderedToday > 0
           ? `Walau dipesan hari ini, rak tetap kosong sekitar ${emptyDaysIfOrderedToday} hari.`
           : `Bila dipesan hari ini, barang datang sebelum habis.`,
-        `Jumlah saran menutup ${p.leadTimeDays + p.safetyDays + 14} hari penjualan, dibulatkan ke ${p.orderUnit ? p.orderUnit.unit : p.baseUnit} utuh.`,
+        `Jumlah saran menutup ${p.leadTimeDays + p.safetyDays + f.coverDays} hari penjualan, dibulatkan ke ${p.orderUnit ? p.orderUnit.unit : p.baseUnit} utuh.`,
       ],
     });
   }
@@ -162,7 +162,9 @@ function expiryTasks({ today, products, forecasts, batches }: TaskInput): Expiry
     if (daysToExpiry > EXPIRY_WINDOW_DAYS) continue;
 
     const sellable = Math.max(0, demand * Math.max(0, daysToExpiry) - ahead);
-    const qtyAtRisk = daysToExpiry < 0 ? b.qty : Math.max(0, Math.round((b.qty - sellable) * 100) / 100);
+    // Whole-unit batches (pcs, botol) round to whole units; kg and litres to one decimal.
+    const precision = Number.isInteger(b.qty) ? 1 : 10;
+    const qtyAtRisk = daysToExpiry < 0 ? b.qty : Math.max(0, Math.round((b.qty - sellable) * precision) / precision);
     if (qtyAtRisk <= 0) continue;
 
     const impact = Math.round(qtyAtRisk * p.unitCost);

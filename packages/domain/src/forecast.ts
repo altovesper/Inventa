@@ -32,6 +32,8 @@ export interface Forecast {
   stockoutOn: IsoDate | null;
   reorderBy: IsoDate | null;
   suggestedQty: number;
+  /** Days of sales the suggested quantity covers after it arrives. */
+  coverDays: number;
   confidence: Confidence;
 }
 
@@ -103,6 +105,7 @@ export function forecast(input: ForecastInput): Forecast {
     stockoutOn,
     reorderBy,
     suggestedQty,
+    coverDays,
     confidence: confidenceOf(window.map((d) => d.qty), historyDays),
   };
 }
