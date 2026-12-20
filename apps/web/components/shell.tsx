@@ -2,46 +2,34 @@
 
 import { DEMO_TODAY } from "@inventa/db";
 import { formatDate } from "@inventa/domain";
-import {
-  Boxes,
-  Check,
-  ChevronsUpDown,
-  type LucideIcon,
-  ListTodo,
-  Users,
-} from "lucide-react";
+import { Boxes, Check, ChevronDown, ClipboardList, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type TenantSummary, resetDemoData, useData } from "@/lib/data";
-import { Kbd, cx } from "./ui";
+import { InventaMark, Kbd, cx } from "./ui";
 
-const BUSINESS_LABEL = { grocery: "Toko kelontong", cafe: "Kafe", pharmacy: "Apotek" } as const;
-const ROLE_LABEL = { owner: "Pemilik", manager: "Manajer", warehouse_staff: "Staf gudang", viewer: "Pengamat" } as const;
+export const BUSINESS_LABEL = { grocery: "Toko kelontong", cafe: "Kafe", pharmacy: "Apotek" } as const;
+export const ROLE_LABEL = { owner: "Pemilik", manager: "Manajer", warehouse_staff: "Staf gudang", viewer: "Pengamat" } as const;
 
-interface NavItem {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  shortcut?: string;
-}
-
-export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; taskCount?: number; children: React.ReactNode }) {
+export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; taskCount?: number; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const base = `/app/${tenant.slug}`;
 
-  const nav: NavItem[] = [
-    { href: `${base}/hari-ini`, label: "Hari ini", icon: ListTodo, shortcut: "G H" },
-    { href: `${base}/produk`, label: "Produk", icon: Boxes, shortcut: "G P" },
+  const nav = [
+    { href: `${base}/hari-ini`, label: "Hari ini", icon: ClipboardList, count: taskCount, keys: "G H" },
+    { href: `${base}/produk`, label: "Produk", icon: Boxes, count: undefined, keys: "G P" },
   ];
+  const current = nav.find((n) => pathname.startsWith(n.href));
 
-  // Two-key navigation, as in Linear: G then H goes to Hari ini.
+  // Two-key navigation: G then H goes to Hari ini, G then P to Produk.
   useEffect(() => {
     let armed = false;
     let timer: number | undefined;
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLElement && (e.target.closest("input, textarea, [contenteditable]") || e.metaKey || e.ctrlKey)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]")) return;
       const key = e.key.toLowerCase();
       if (armed) {
         armed = false;
@@ -64,89 +52,106 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
   }, [base, router]);
 
   return (
-    <div className="grid min-h-dvh grid-cols-[232px_1fr]">
-      <aside className="sticky top-0 flex h-dvh flex-col border-r border-line bg-paper">
-        <div className="flex h-14 items-center gap-2 border-b border-line px-4">
-          <Wordmark />
-          <span className="ml-auto rounded-xs border border-line px-1.5 py-px font-mono text-[10px] uppercase tracking-wider text-ink-3">
-            Demo
+    <div className="flex min-h-dvh flex-col">
+      <a href="#isi" className="btn absolute -top-14 left-3 z-50 h-10 bg-brass px-4 text-ink focus:top-3">
+        Lompat ke isi
+      </a>
+      <header className="sticky top-0 z-20">
+        <div className="bg-pine text-sheet">
+          <div className="mx-auto flex h-[68px] max-w-[1520px] items-center gap-6 px-8">
+            <Link href={`${base}/hari-ini`} className="group flex items-center gap-3" aria-label="Inventa, ke Hari ini">
+              <InventaMark size={38}  />
+              <span className="leading-none">
+                <span className="block font-display text-[23px] font-semibold tracking-[-0.01em]">
+                  Inventa
+                </span>
+                <span className="mt-1 block text-[11.5px] text-sheet/70">Stok rapi, keputusan jelas.</span>
+              </span>
+            </Link>
+
+            <nav aria-label="Menu utama" className="ml-4 flex rounded-md bg-black/25 p-1">
+              {nav.map((item) => {
+                const active = item === current;
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    title={`${item.label} (${item.keys})`}
+                    className={cx(
+                      "flex h-9 items-center gap-2 rounded-sm px-3.5 text-[13.5px] font-bold transition-colors duration-150",
+                      active ? "bg-sheet text-ink" : "text-sheet/85 hover:bg-white/10 hover:text-sheet",
+                    )}
+                  >
+                    <Icon aria-hidden size={16} strokeWidth={2.25} />
+                    {item.label}
+                    {item.count ? (
+                      <span
+                        className={cx(
+                          "min-w-5 rounded-full px-1.5 text-center font-mono text-[11px] leading-[18px] tabular",
+                          active ? "bg-rust text-white" : "bg-brass text-ink",
+                        )}
+                      >
+                        {item.count}
+                      </span>
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => router.push(`${base}/produk?cari=1`)}
+              className="ml-auto flex h-10 w-64 items-center gap-2 rounded-sm border-[1.5px] border-sheet/30 bg-pine-deep px-3 text-left text-[13px] text-sheet/70 transition-colors hover:border-sheet/60 hover:text-sheet"
+            >
+              <Search aria-hidden size={15} />
+              Cari produk atau SKU
+              <Kbd className="ml-auto border-sheet/40 bg-transparent text-sheet/80 shadow-none">/</Kbd>
+            </button>
+
+            <TenantMenu current={tenant} />
+          </div>
+        </div>
+        <div className="barcode" aria-hidden />
+      </header>
+
+      <div className="border-b-2 border-ink/10 bg-sheet/70">
+        <div className="mx-auto flex h-10 max-w-[1520px] items-center gap-2 px-8 text-[13px]">
+          <span className="text-muted">{tenant.name}</span>
+          <span className="text-faint">/</span>
+          <span className="font-bold">{current?.label ?? ""}</span>
+          <span className="ml-auto flex items-center gap-2 text-muted">
+            <span className="label-mono">Tanggal demo</span>
+            <span className="font-mono text-[12px] text-ink">{formatDate(DEMO_TODAY, { weekday: true })}</span>
+            <span className="text-faint">· dikunci agar data contoh selalu sama</span>
           </span>
         </div>
-
-        <TenantSwitcher current={tenant} />
-
-        <nav aria-label="Menu utama" className="flex-1 px-2 py-3">
-          <ul className="space-y-px">
-            {nav.map((item) => {
-              const active = pathname.startsWith(item.href);
-              const Icon = item.icon;
-              const content = (
-                <>
-                  <Icon aria-hidden size={16} strokeWidth={1.75} className={active ? "text-teal" : "text-ink-3"} />
-                  <span>{item.label}</span>
-                  {item.href.endsWith("hari-ini") && taskCount ? (
-                    <span className="ml-auto font-mono text-[11px] tabular text-rust">{taskCount}</span>
-                  ) : null}
-                </>
-              );
-              return (
-                <li key={item.href}>
-                  <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cx(
-                        "flex h-8 items-center gap-2.5 rounded-xs px-2.5 text-[13px] transition-colors duration-150",
-                        active ? "bg-surface font-medium text-ink shadow-[inset_2px_0_0_var(--color-teal)]" : "text-ink-2 hover:bg-paper-sunken hover:text-ink",
-                      )}
-                    >
-                      {content}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <div className="border-t border-line px-2 py-3">
-          <UserSwitcher />
-        </div>
-      </aside>
-
-      <div className="min-w-0">
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b border-line bg-paper/95 px-8 backdrop-blur-[2px]">
-          <p className="font-mono text-[12px] text-ink-2">{formatDate(DEMO_TODAY, { weekday: true })}</p>
-          <span className="h-4 w-px bg-line" />
-          <p className="text-[12px] text-ink-3">Tanggal demo dikunci agar data contoh selalu sama.</p>
-          <button
-            type="button"
-            onClick={() => router.push(`${base}/produk?cari=1`)}
-            className="ml-auto flex h-8 w-72 items-center gap-2 rounded-xs border border-line bg-surface px-2.5 text-left text-[13px] text-ink-3 hover:border-line-strong"
-          >
-            Cari produk atau SKU
-            <Kbd className="ml-auto">/</Kbd>
-          </button>
-        </header>
-        <main className="px-8 py-7">{children}</main>
       </div>
+
+      <main id="isi" className="mx-auto w-full max-w-[1520px] flex-1 px-8 pb-16 pt-9">
+        {children}
+      </main>
+
+      <footer className="border-t-2 border-ink/10">
+        <div className="mx-auto flex h-14 max-w-[1520px] items-center gap-3 px-8 text-[12.5px] text-muted">
+          <span>
+            Proyek contoh oleh <strong className="text-ink">SCRIPTA Team</strong>. Semua usaha, orang, dan nomor di sini fiktif.
+          </span>
+          <a href="https://scripta.web.id" target="_blank" rel="noopener noreferrer" className="ml-auto underline underline-offset-2 hover:text-ink">
+            scripta.web.id
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }
 
-function Wordmark() {
-  return (
-    <span className="flex items-center gap-2">
-      {/* A stock card: three ruled lines, the last one shorter. */}
-      <svg aria-hidden width="18" height="18" viewBox="0 0 18 18" className="text-teal">
-        <rect x="1.5" y="1.5" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M4.5 6h9M4.5 9h9M4.5 12h5" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
-      <span className="font-display text-[16px] font-semibold tracking-[-0.01em]">Inventa</span>
-    </span>
-  );
-}
-
-function TenantSwitcher({ current }: { current: TenantSummary }) {
-  const { tenants } = useData();
+/** Business and person in one box, like the progress box in the family headers. */
+function TenantMenu({ current }: { current: TenantSummary }) {
+  const { tenants, user, users, setUser } = useData();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -164,40 +169,82 @@ function TenantSwitcher({ current }: { current: TenantSummary }) {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative border-b border-line p-2">
+    <div ref={ref} className="relative">
       <button
         type="button"
-        aria-haspopup="listbox"
+        aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-2.5 rounded-xs px-2 py-1.5 text-left hover:bg-paper-sunken"
+        className="flex h-11 w-[272px] items-center gap-2.5 rounded-sm border-[1.5px] border-sheet/30 px-2.5 text-left transition-colors hover:border-sheet/60"
       >
-        <TenantMark tenant={current} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium">{current.name}</span>
-          <span className="block text-[11px] text-ink-3">
-            {BUSINESS_LABEL[current.businessType]} · {ROLE_LABEL[current.role]}
+        <TenantMark tenant={current} size={28} />
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block truncate text-[13px] font-bold">{current.name}</span>
+          <span className="block truncate text-[11.5px] text-sheet/70">
+            {user.name.split(" ")[0]} · {ROLE_LABEL[current.role]}
           </span>
         </span>
-        <ChevronsUpDown aria-hidden size={14} className="text-ink-3" />
+        <ChevronDown aria-hidden size={16} className={cx("text-sheet/70 transition-transform", open && "rotate-180")} />
       </button>
+
       {open ? (
-        <div role="listbox" aria-label="Pilih usaha" className="absolute inset-x-2 top-full z-20 mt-1 border border-line-strong bg-surface py-1">
-          <p className="eyebrow px-3 pb-1 pt-1.5">Usaha kamu</p>
-          {tenants.map((t) => (
-            <Link
-              key={t.id}
-              role="option"
-              aria-selected={t.id === current.id}
-              href={`/app/${t.slug}/hari-ini`}
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-[13px] hover:bg-paper"
+        <div role="menu" className="sheet absolute right-0 top-[calc(100%+10px)] z-30 w-[320px] overflow-hidden text-ink">
+          <p className="label-mono border-b-[1.5px] border-ink/15 bg-paper px-4 py-2">Usaha yang bisa kamu buka</p>
+          <div className="py-1">
+            {tenants.map((t) => (
+              <Link
+                key={t.id}
+                role="menuitemradio"
+                aria-checked={t.id === current.id}
+                href={`/app/${t.slug}/hari-ini`}
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 px-4 py-2.5 hover:bg-paper"
+              >
+                <TenantMark tenant={t} size={26} />
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block truncate text-[13.5px] font-bold">{t.name}</span>
+                  <span className="text-[12px] text-muted">
+                    {BUSINESS_LABEL[t.businessType]} · {ROLE_LABEL[t.role]}
+                  </span>
+                </span>
+                {t.id === current.id ? <Check aria-hidden size={16} strokeWidth={2.5} className="text-teal" /> : null}
+              </Link>
+            ))}
+          </div>
+
+          <div className="border-t-[1.5px] border-ink/15 px-4 py-3">
+            <label htmlFor="demo-user" className="label-mono">
+              Masuk sebagai (demo)
+            </label>
+            <select
+              id="demo-user"
+              value={user.id}
+              onChange={(e) => {
+                setUser(e.target.value);
+                setOpen(false);
+                router.push("/app");
+              }}
+              className="mt-1.5 h-9 w-full rounded-sm border-[1.5px] border-ink/60 bg-sheet px-2 text-[13px] font-medium"
             >
-              <TenantMark tenant={t} />
-              <span className="flex-1 truncate">{t.name}</span>
-              {t.id === current.id ? <Check aria-hidden size={14} className="text-teal" /> : null}
-            </Link>
-          ))}
+              {users.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-[12px] leading-4 text-muted">
+              Tiap orang hanya melihat usaha tempat ia terdaftar. Coba Yusuf untuk peran pengamat.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => void resetDemoData()}
+            className="flex w-full items-center gap-2 border-t-[1.5px] border-ink/15 bg-paper px-4 py-2.5 text-left text-[13px] font-bold text-rust hover:bg-rust-soft"
+          >
+            <RotateCcw aria-hidden size={14} strokeWidth={2.5} /> Kembalikan data demo ke awal
+          </button>
         </div>
       ) : null}
     </div>
@@ -209,44 +256,15 @@ export function TenantMark({ tenant, size = 22 }: { tenant: Pick<TenantSummary, 
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-xs font-display text-[11px] font-semibold text-white"
-      style={{ background: tenant.accentColor, width: size, height: size }}
+      className="inline-flex shrink-0 items-center justify-center rounded-xs font-display font-bold text-white"
+      style={{ background: tenant.accentColor, width: size, height: size, fontSize: Math.round(size * 0.42) }}
     >
       {tenant.name
         .split(" ")
+        .filter((w) => !["Toko", "Kafe", "Apotek"].includes(w))
         .slice(0, 2)
         .map((w) => w[0])
         .join("")}
     </span>
-  );
-}
-
-function UserSwitcher() {
-  const { user, users, setUser } = useData();
-  const router = useRouter();
-  return (
-    <div className="px-2.5 pt-1">
-      <label htmlFor="demo-user" className="eyebrow flex items-center gap-1.5">
-        <Users aria-hidden size={12} /> Masuk sebagai
-      </label>
-      <select
-        id="demo-user"
-        value={user.id}
-        onChange={(e) => {
-          setUser(e.target.value);
-          router.push("/app");
-        }}
-        className="mt-1 h-8 w-full rounded-xs border border-line bg-surface px-2 text-[13px]"
-      >
-        {users.map((u) => (
-          <option key={u.id} value={u.id}>
-            {u.name}
-          </option>
-        ))}
-      </select>
-      <button type="button" onClick={() => void resetDemoData()} className="mt-2 text-[12px] text-ink-3 underline-offset-2 hover:text-ink hover:underline">
-        Kembalikan data demo
-      </button>
-    </div>
   );
 }
