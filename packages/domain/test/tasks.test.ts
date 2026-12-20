@@ -36,6 +36,7 @@ const fc = (over: Partial<Forecast>): Forecast => ({
   stockoutOn: "2026-12-23",
   reorderBy: "2026-12-19",
   suggestedQty: 160,
+  coverDays: 14,
   confidence: "high",
   ...over,
 });
