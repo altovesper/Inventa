@@ -1,13 +1,19 @@
-import { formatDate, formatNumber } from "@inventa/domain";
+import { formatDate } from "@inventa/domain";
 import type { MemoryProduct } from "@inventa/db/memory";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Minus, Plus, ScanLine, Send } from "lucide-react-native";
+import { CircleCheck, Minus, Plus, ScanLine, Send } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { Button, Eyebrow, PineHeader, Stamp, SyncChip, success, tap } from "@/components/ui";
+import { FlatList, Pressable, TextInput, View } from "react-native";
+import { success, tap } from "@/components/haptics";
+import { Notice, ScreenHeader, SyncStatus } from "@/components/kit";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Text } from "@/components/ui/text";
 import { type CountEvent, demoNow, localId } from "@/data/events";
 import { useStore } from "@/data/store";
-import { KIND, color, font, hairline, radius, type } from "@/theme";
+import { cn } from "@/lib/utils";
+import { color } from "@/theme";
 
 export default function Stocktake() {
   const { view, counts, setCount, clearCounts, record, me, events, online } = useStore();
@@ -42,25 +48,7 @@ export default function Stocktake() {
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      <PineHeader>
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Text style={styles.title} accessibilityRole="header">
-            Opname
-          </Text>
-          <SyncChip />
-        </View>
-        <Text style={styles.sub}>Hitung buta: angka sistem disembunyikan agar hitungan jujur. Tetap tersimpan walau tanpa sinyal.</Text>
-        <View style={styles.progressRow}>
-          <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: products.length, now: counted }}>
-            <View style={[styles.fill, { width: `${(counted / Math.max(1, products.length)) * 100}%` }]} />
-          </View>
-          <Text style={styles.progressText}>
-            {counted}/{products.length}
-          </Text>
-        </View>
-      </PineHeader>
-
+    <View className="flex-1">
       <FlatList
         ref={listRef}
         data={products}
@@ -69,32 +57,64 @@ export default function Stocktake() {
         onScrollToIndexFailed={() => {}}
         contentContainerStyle={{ paddingBottom: counted > 0 ? 150 : 32 }}
         ListHeaderComponent={
-          <View style={{ padding: 16, gap: 12 }}>
-            {lastSubmitted && counted === 0 ? (
-              <View style={styles.sent}>
-                <Text style={type.strong}>
-                  {lastSubmitted.lines.length} hitungan {online ? "terkirim" : "menunggu sinyal"}.
-                </Text>
-                <Text style={type.bodySmall}>
-                  Manajer meninjau selisihnya di web, lalu menyetujui satu mutasi koreksi. Stok baru berubah setelah disetujui.
-                </Text>
-                <Text style={type.mono}>Dikirim {formatDate(lastSubmitted.at.slice(0, 10))}</Text>
+          <>
+            <ScreenHeader title="Opname" right={<SyncStatus />}>
+              <Text variant="muted" className="mt-0.5">
+                Hitung buta: angka sistem disembunyikan supaya hitungan jujur. Tetap tersimpan walau tanpa sinyal.
+              </Text>
+            </ScreenHeader>
+            <View className="gap-3 px-4 pb-4 pt-1">
+              {lastSubmitted && counted === 0 ? (
+                <Notice tone="ok" title={`${lastSubmitted.lines.length} hitungan ${online ? "terkirim" : "menunggu sinyal"}.`}>
+                  <Text className="text-[15px] leading-[22px]">
+                    Manajer meninjau selisihnya di web, lalu menyetujui satu mutasi koreksi. Stok baru berubah setelah disetujui.
+                  </Text>
+                  <Text variant="small" className="mt-1">
+                    Dikirim {formatDate(lastSubmitted.at.slice(0, 10))}
+                  </Text>
+                </Notice>
+              ) : null}
+              <View className="bg-card border-border gap-2.5 rounded-xl border px-4 py-3.5">
+                <View className="flex-row items-baseline justify-between">
+                  <Text variant="strong">
+                    {counted} dari {products.length} produk dihitung
+                  </Text>
+                  <Text variant="small">{Math.round((counted / Math.max(1, products.length)) * 100)}%</Text>
+                </View>
+                <Progress value={(counted / Math.max(1, products.length)) * 100} />
               </View>
-            ) : null}
-            <Button label="Pindai untuk menghitung" icon={ScanLine} variant="secondary" onPress={() => router.push({ pathname: "/pindai", params: { mode: "opname" } })} />
-            <Eyebrow tone={color.muted}>Setiap pindai menambah 1. Ketik angkanya untuk barang banyak.</Eyebrow>
-          </View>
+              <Button
+                variant="outline"
+                icon={ScanLine}
+                label="Pindai untuk menghitung"
+                onPress={() => router.push({ pathname: "/pindai", params: { mode: "opname" } })}
+              />
+              <Text variant="small" className="px-1">
+                Setiap pindai menambah 1. Ketik angkanya untuk barang yang banyak.
+              </Text>
+            </View>
+          </>
         }
-        renderItem={({ item }) => (
-          <CountRow product={item} flagged={flagged.has(item.id)} focused={item.id === fokus} value={counts[item.id]} onChange={(v) => setCount(item.id, v)} />
+        renderItem={({ item, index }) => (
+          <View className="px-4">
+            <CountRow
+              product={item}
+              first={index === 0}
+              last={index === products.length - 1}
+              flagged={flagged.has(item.id)}
+              focused={item.id === fokus}
+              value={counts[item.id]}
+              onChange={(v) => setCount(item.id, v)}
+            />
+          </View>
         )}
       />
 
       {counted > 0 ? (
-        <View style={styles.submitBar}>
-          <Button label={`Kirim hasil hitung · ${counted} produk`} icon={Send} onPress={submit} />
-          <Pressable accessibilityRole="button" onPress={clearCounts} style={{ alignSelf: "center", padding: 10 }}>
-            <Text style={styles.reset}>Mulai ulang hitungan</Text>
+        <View className="bg-card border-border absolute bottom-0 left-0 right-0 border-t px-4 pt-3">
+          <Button icon={Send} label={`Kirim hasil hitung · ${counted} produk`} onPress={submit} />
+          <Pressable accessibilityRole="button" onPress={clearCounts} className="items-center py-2.5">
+            <Text className="font-body-semibold text-destructive text-[15px]">Mulai ulang hitungan</Text>
           </Pressable>
         </View>
       ) : null}
@@ -104,12 +124,16 @@ export default function Stocktake() {
 
 function CountRow({
   product,
+  first,
+  last,
   flagged,
   focused,
   value,
   onChange,
 }: {
   product: MemoryProduct;
+  first: boolean;
+  last: boolean;
   flagged: boolean;
   focused: boolean;
   value: number | undefined;
@@ -127,20 +151,38 @@ function CountRow({
     tap();
     onChange(Math.max(0, (value ?? 0) + d));
   };
+  const done = value !== undefined;
   return (
-    <View style={[styles.row, focused && { backgroundColor: color.slateSoft }, value !== undefined && { backgroundColor: color.tealSoft }]}>
-      <View style={{ flex: 1, gap: 4 }}>
-        {flagged ? <Stamp label="Selisih berulang" fg={KIND.recount.fg} bg={KIND.recount.bg} /> : null}
-        <Text style={styles.name} numberOfLines={2}>
-          {product.name}
-        </Text>
-        <Text style={type.mono}>
+    <View
+      className={cn(
+        "bg-card border-border min-h-[72px] flex-row items-center gap-3 border-x px-4 py-3",
+        first && "rounded-t-xl border-t",
+        last && "rounded-b-xl border-b",
+        focused && "bg-recount-soft",
+      )}
+    >
+      {!first ? <View className="bg-hairline absolute left-4 right-0 top-0 h-px" /> : null}
+      <View className="flex-1 gap-1">
+        {flagged ? <Badge variant="recount" label="Selisih berulang" /> : null}
+        <View className="flex-row items-center gap-1.5">
+          {done ? <CircleCheck size={16} color={color.primary} strokeWidth={2.4} /> : null}
+          <Text variant="strong" numberOfLines={2} className="shrink">
+            {product.name}
+          </Text>
+        </View>
+        <Text variant="code">
           {product.sku} · {product.baseUnit}
         </Text>
       </View>
-      <View style={styles.counter}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Kurangi hitungan ${product.name}`} onPress={() => step(-1)} style={styles.countBtn} disabled={!value}>
-          <Minus size={20} color={value ? color.ink : color.faint} strokeWidth={2.5} />
+      <View className="h-11 flex-row items-center gap-1">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Kurangi hitungan ${product.name}`}
+          onPress={() => step(-1)}
+          disabled={!value}
+          className={cn("bg-secondary active:bg-input h-11 w-11 items-center justify-center rounded-lg", !value && "opacity-40")}
+        >
+          <Minus size={19} color={color.ink} strokeWidth={2.4} />
         </Pressable>
         <TextInput
           value={text}
@@ -152,51 +194,18 @@ function CountRow({
           keyboardType="decimal-pad"
           selectTextOnFocus
           accessibilityLabel={`Jumlah dihitung ${product.name}`}
-          style={styles.countInput}
+          className={cn("font-display text-foreground h-11 w-14 rounded-lg border text-center text-xl web:outline-none", done ? "border-primary/40 bg-accent" : "border-input bg-card")}
+          style={{ padding: 0 }}
         />
-        <Pressable accessibilityRole="button" accessibilityLabel={`Tambah hitungan ${product.name}`} onPress={() => step(1)} style={[styles.countBtn, styles.countPlus]}>
-          <Plus size={20} color={color.white} strokeWidth={2.5} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Tambah hitungan ${product.name}`}
+          onPress={() => step(1)}
+          className="bg-primary active:bg-[#0B564E] h-11 w-11 items-center justify-center rounded-lg"
+        >
+          <Plus size={19} color={color.white} strokeWidth={2.4} />
         </Pressable>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  title: { fontFamily: font.display, fontSize: 26, color: color.sheet },
-  sub: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: "#FFFDF8CC", marginTop: 6 },
-  progressRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12 },
-  track: { flex: 1, height: 8, borderRadius: 4, backgroundColor: "#FFFFFF26", overflow: "hidden" },
-  fill: { height: 8, borderRadius: 4, backgroundColor: color.brass },
-  progressText: { fontFamily: font.monoMedium, fontSize: 13, color: color.sheet, fontVariant: ["tabular-nums"] },
-  sent: { gap: 6, padding: 14, borderWidth: hairline, borderColor: color.teal, borderRadius: radius.md, backgroundColor: color.sheet },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    minHeight: 76,
-    borderTopWidth: 1,
-    borderTopColor: color.line,
-    backgroundColor: color.sheet,
-  },
-  name: { fontFamily: font.bodySemi, fontSize: 16, lineHeight: 21, color: color.ink },
-  counter: { flexDirection: "row", alignItems: "stretch", height: 48, borderWidth: hairline, borderColor: color.ink, borderRadius: radius.sm, overflow: "hidden" },
-  countBtn: { width: 46, alignItems: "center", justifyContent: "center", backgroundColor: color.paper },
-  countPlus: { backgroundColor: color.teal },
-  countInput: {
-    width: 62,
-    textAlign: "center",
-    fontFamily: font.display,
-    fontSize: 22,
-    color: color.ink,
-    backgroundColor: color.sheet,
-    borderLeftWidth: hairline,
-    borderRightWidth: hairline,
-    borderColor: color.ink,
-    padding: 0,
-  },
-  submitBar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, backgroundColor: color.paper, borderTopWidth: hairline, borderTopColor: color.ink },
-  reset: { fontFamily: font.bodySemi, fontSize: 14, color: color.rust },
-});

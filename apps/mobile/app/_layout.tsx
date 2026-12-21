@@ -1,14 +1,16 @@
+import "../global.css";
 import { HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold } from "@expo-google-fonts/hanken-grotesk";
 import { IBMPlexMono_400Regular, IBMPlexMono_500Medium } from "@expo-google-fonts/ibm-plex-mono";
-import { IBMPlexSansCondensed_600SemiBold, IBMPlexSansCondensed_700Bold } from "@expo-google-fonts/ibm-plex-sans-condensed";
+import { IBMPlexSans_600SemiBold, IBMPlexSans_700Bold } from "@expo-google-fonts/ibm-plex-sans";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Text } from "@/components/ui/text";
 import { StoreProvider } from "@/data/store";
 import { color } from "@/theme";
 
@@ -16,9 +18,9 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Booting() {
   return (
-    <View style={{ flex: 1, backgroundColor: color.pine, alignItems: "center", justifyContent: "center", gap: 14 }}>
-      <ActivityIndicator color={color.brass} />
-      <Text style={{ color: color.sheet, fontSize: 15 }}>Menyiapkan data contoh…</Text>
+    <View className="bg-background flex-1 items-center justify-center gap-3">
+      <ActivityIndicator color={color.primary} />
+      <Text variant="muted">Menyiapkan data contoh…</Text>
     </View>
   );
 }
@@ -31,8 +33,8 @@ export default function RootLayout() {
     HankenGrotesk_700Bold,
     IBMPlexMono_400Regular,
     IBMPlexMono_500Medium,
-    IBMPlexSansCondensed_600SemiBold,
-    IBMPlexSansCondensed_700Bold,
+    IBMPlexSans_600SemiBold,
+    IBMPlexSans_700Bold,
   });
 
   useEffect(() => {
@@ -45,9 +47,9 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <StoreProvider fallback={<Booting />}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.paper } }}>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="pindai" options={{ presentation: "fullScreenModal", animation: "fade" }} />
             <Stack.Screen name="tugas/[key]" options={{ presentation: "modal" }} />

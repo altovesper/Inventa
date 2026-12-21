@@ -3,18 +3,15 @@ import type { MemoryProduct } from "@inventa/db/memory";
 import { useRouter } from "expo-router";
 import { Search, X } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { DaysPill, EmptyState, Eyebrow, PineHeader, SyncChip, tap } from "@/components/ui";
+import { FlatList, Pressable, TextInput, View } from "react-native";
+import { tap } from "@/components/haptics";
+import { DaysMeter, EmptyState, ScreenHeader, Segmented, SyncStatus } from "@/components/kit";
+import { Text } from "@/components/ui/text";
 import { useStore } from "@/data/store";
-import { color, font, hairline, radius, type } from "@/theme";
+import { cn } from "@/lib/utils";
+import { color } from "@/theme";
 
 type Filter = "all" | "low" | "ordered";
-
-const FILTERS: { key: Filter; label: string }[] = [
-  { key: "all", label: "Semua" },
-  { key: "low", label: "Hampir habis" },
-  { key: "ordered", label: "Dalam pesanan" },
-];
 
 export default function Products() {
   const { view } = useStore();
@@ -36,16 +33,10 @@ export default function Products() {
   }, [view.products, query, filter]);
 
   return (
-    <View style={{ flex: 1 }}>
-      <PineHeader>
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Text style={styles.title} accessibilityRole="header">
-            Produk
-          </Text>
-          <SyncChip />
-        </View>
-        <View style={styles.search}>
-          <Search size={18} color={color.muted} />
+    <View className="flex-1">
+      <ScreenHeader title="Produk" right={<SyncStatus />}>
+        <View className="bg-secondary mt-3 h-11 flex-row items-center gap-2 rounded-[10px] px-3">
+          <Search size={18} color={color.muted} strokeWidth={2.2} />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -54,7 +45,7 @@ export default function Products() {
             accessibilityLabel="Cari produk"
             autoCorrect={false}
             returnKeyType="search"
-            style={styles.input}
+            className="font-body text-foreground h-11 flex-1 text-base web:outline-none"
           />
           {query ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Hapus pencarian" hitSlop={10} onPress={() => setQuery("")}>
@@ -62,110 +53,76 @@ export default function Products() {
             </Pressable>
           ) : null}
         </View>
-      </PineHeader>
-
-      <View style={styles.filters} accessibilityRole="tablist">
-        {FILTERS.map((f) => {
-          const on = filter === f.key;
-          return (
-            <Pressable
-              key={f.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              onPress={() => {
-                tap();
-                setFilter(f.key);
-              }}
-              style={[styles.filter, on && styles.filterOn]}
-            >
-              <Text style={[styles.filterText, on && { color: color.sheet }]}>
-                {f.label} <Text style={[styles.filterCount, on && { color: color.sheet }]}>{counts[f.key]}</Text>
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+        <View className="mt-3">
+          <Segmented
+            label="Saring produk"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { key: "all", label: `Semua ${counts.all}` },
+              { key: "low", label: `Hampir habis ${counts.low}` },
+              { key: "ordered", label: `Dipesan ${counts.ordered}` },
+            ]}
+          />
+        </View>
+      </ScreenHeader>
 
       <FlatList
         data={list}
         keyExtractor={(p) => p.id}
-        contentContainerStyle={{ paddingBottom: 32 }}
         keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}
         ListHeaderComponent={
-          <View style={styles.listHead}>
-            <Eyebrow tone={color.muted}>Urut sisa hari</Eyebrow>
-            <Eyebrow tone={color.muted}>Stok · cukup untuk</Eyebrow>
+          <View className="flex-row justify-between px-1 pb-2 pt-1">
+            <Text variant="section">Urut sisa hari</Text>
+            <Text variant="section">Stok · cukup untuk</Text>
           </View>
         }
         ListEmptyComponent={
-          <EmptyState
-            title={query ? `Tidak ada "${query}".` : "Tidak ada produk di sini."}
-            body={query ? "Periksa ejaan, atau cari dengan SKU atau barcode." : "Coba saringan lain."}
-          />
+          <View className="bg-card border-border rounded-xl border">
+            <EmptyState
+              title={query ? `Tidak ada "${query}".` : "Tidak ada produk di sini."}
+              body={query ? "Periksa ejaan, atau cari dengan SKU atau barcode." : "Coba saringan lain."}
+            />
+          </View>
         }
-        renderItem={({ item: p }) => (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${p.name}, stok ${formatNumber(p.onHand)} ${p.baseUnit}`}
-            onPress={() => {
-              tap();
-              router.push({ pathname: "/produk/[id]", params: { id: p.id } });
-            }}
-            style={({ pressed }) => [styles.row, pressed && { backgroundColor: color.paperDeep }]}
-          >
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={styles.name} numberOfLines={2}>
-                {p.name}
-              </Text>
-              <Text style={type.mono} numberOfLines={1}>
-                {p.sku}
-                {p.onOrder > 0 ? <Text style={{ color: color.teal }}> · dipesan {formatNumber(p.onOrder)}</Text> : null}
-              </Text>
-            </View>
-            <View style={{ alignItems: "flex-end", gap: 6 }}>
-              <Text style={styles.stock}>
-                {formatNumber(p.onHand)} <Text style={styles.unit}>{p.baseUnit}</Text>
-              </Text>
-              <DaysPill days={p.forecast.daysLeft} leadTime={p.leadTimeDays} />
-            </View>
-          </Pressable>
-        )}
+        renderItem={({ item: p, index }) => {
+          const first = index === 0;
+          const last = index === list.length - 1;
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${p.name}, stok ${formatNumber(p.onHand)} ${p.baseUnit}`}
+              onPress={() => {
+                tap();
+                router.push({ pathname: "/produk/[id]", params: { id: p.id } });
+              }}
+              className={cn(
+                "bg-card border-border active:bg-secondary min-h-[68px] flex-row items-center gap-3 border-x px-4 py-3",
+                first && "rounded-t-xl border-t",
+                last && "rounded-b-xl border-b",
+              )}
+            >
+              {!first ? <View className="bg-hairline absolute left-4 right-0 top-0 h-px" /> : null}
+              <View className="flex-1 gap-0.5">
+                <Text variant="strong" numberOfLines={2}>
+                  {p.name}
+                </Text>
+                <Text variant="code" numberOfLines={1}>
+                  {p.sku}
+                  {p.onOrder > 0 ? <Text className="font-body-medium text-primary text-[13px]">{`  ·  dipesan ${formatNumber(p.onOrder)} ${p.baseUnit}`}</Text> : null}
+                </Text>
+              </View>
+              <View className="items-end gap-1.5">
+                <Text className="font-display text-[17px] leading-[22px]">
+                  {formatNumber(p.onHand)} <Text variant="small">{p.baseUnit}</Text>
+                </Text>
+                <DaysMeter days={p.forecast.daysLeft} leadTime={p.leadTimeDays} />
+              </View>
+            </Pressable>
+          );
+        }}
       />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  title: { fontFamily: font.display, fontSize: 26, color: color.sheet },
-  search: {
-    marginTop: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    height: 48,
-    paddingHorizontal: 12,
-    borderRadius: radius.sm,
-    backgroundColor: color.sheet,
-  },
-  input: { flex: 1, fontFamily: font.body, fontSize: 16, color: color.ink, height: 48 },
-  filters: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
-  filter: { height: 36, paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: hairline, borderColor: color.ink, justifyContent: "center", backgroundColor: color.sheet },
-  filterOn: { backgroundColor: color.ink },
-  filterText: { fontFamily: font.bodySemi, fontSize: 14, color: color.ink },
-  filterCount: { fontFamily: font.mono, fontSize: 12.5, color: color.muted },
-  listHead: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    minHeight: 68,
-    borderTopWidth: 1,
-    borderTopColor: color.line,
-    backgroundColor: color.sheet,
-  },
-  name: { fontFamily: font.bodySemi, fontSize: 16, lineHeight: 21, color: color.ink },
-  stock: { fontFamily: font.display, fontSize: 19, color: color.ink, fontVariant: ["tabular-nums"] },
-  unit: { fontFamily: font.body, fontSize: 13, color: color.muted },
-});

@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "uniwind";
+
+@source "./app";
+@source "./src";
+
+/*
+ * Inventa mobile tokens. Semantic names follow React Native Reusables
+ * (shadcn) so its components drop in unchanged; values are Inventa's:
+ * warm neutral paper, white sheets, teal for action, rust/ochre/slate for
+ * the three task kinds. Same hex values as apps/web/app/globals.css.
+ */
+@theme {
+  --color-background: #f5f4f0;
+  --color-foreground: #13201d;
+  --color-card: #ffffff;
+  --color-card-foreground: #13201d;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #13201d;
+  --color-primary: #0e6b61;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #ecebe5;
+  --color-secondary-foreground: #13201d;
+  --color-muted: #ecebe5;
+  --color-muted-foreground: #5d6763;
+  --color-accent: #e4efec;
+  --color-accent-foreground: #0b4f48;
+  --color-destructive: #b2421c;
+  --color-border: #e1dfd8;
+  --color-input: #d3d1c9;
+  --color-ring: #0e6b61;
+
+  --color-pine: #0f3d37;
+  --color-ink: #13201d;
+  --color-faint: #8a928e;
+  --color-hairline: #ebe9e3;
+
+  --color-reorder: #b2421c;
+  --color-reorder-soft: #f8e6dc;
+  --color-expiry: #8c5e00;
+  --color-expiry-soft: #f7ecd0;
+  --color-recount: #3c4c66;
+  --color-recount-soft: #e4e8ef;
+  --color-ok: #0e6b61;
+  --color-ok-soft: #e4efec;
+
+  --font-body: "HankenGrotesk_400Regular";
+  --font-body-medium: "HankenGrotesk_500Medium";
+  --font-body-semibold: "HankenGrotesk_600SemiBold";
+  --font-body-bold: "HankenGrotesk_700Bold";
+  --font-display: "IBMPlexSans_600SemiBold";
+  --font-display-bold: "IBMPlexSans_700Bold";
+  --font-mono: "IBMPlexMono_400Regular";
+  --font-mono-medium: "IBMPlexMono_500Medium";
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+}
