@@ -96,14 +96,21 @@ export function ErrorState({ title, error, onRetry }: { title: string; error: Er
   );
 }
 
-/** The product mark: a stock card, three ruled entries, the last one shorter. */
-export function InventaMark({ size = 40, className }: { size?: number; className?: string }) {
+/**
+ * The product mark: an I that is also a two-tier shelf seen end-on, with
+ * one rust crate on the lower shelf, the thing to deal with today. Same
+ * geometry as docs/brand/inventa-mark.svg. "dark" is for the pine header.
+ */
+export function InventaMark({ size = 40, tone = "dark", className }: { size?: number; tone?: "dark" | "light"; className?: string }) {
+  const ink = tone === "dark" ? "#f5f4f0" : "#0f3d37";
+  const crate = tone === "dark" ? "#e8774a" : "#b2421c";
   return (
-    <svg aria-hidden width={size} height={size} viewBox="0 0 40 40" className={className}>
-      <rect x="4" y="3" width="32" height="34" rx="4" fill="#fffdf8" />
-      <path d="M4 12h32" stroke="#0f3d37" strokeWidth="2.5" />
-      <path d="M10 19h20M10 24.5h20M10 30h12" stroke="#0e6b61" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cx="30" cy="7.5" r="2" fill="#e3b23c" />
+    <svg aria-hidden width={size} height={size} viewBox="-3 -3 30 30" className={className}>
+      <path
+        fill={ink}
+        d="M1 0H23A1 1 0 0 1 24 1V4A1 1 0 0 1 23 5H15V19H23A1 1 0 0 1 24 20V23A1 1 0 0 1 23 24H1A1 1 0 0 1 0 23V20A1 1 0 0 1 1 19H9V5H1A1 1 0 0 1 0 4V1A1 1 0 0 1 1 0Z"
+      />
+      <path fill={crate} d="M17.5 10H23A1 1 0 0 1 24 11V16.5A1 1 0 0 1 23 17.5H17.5A1 1 0 0 1 16.5 16.5V11A1 1 0 0 1 17.5 10Z" />
     </svg>
   );
 }

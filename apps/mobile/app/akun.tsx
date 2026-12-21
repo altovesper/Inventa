@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { Check, RotateCcw } from "lucide-react-native";
 import { Linking, ScrollView, Switch, View } from "react-native";
-import { Group, Row, Section, SheetHeader, TenantMark } from "@/components/kit";
+import { Group, InventaMark, Row, Section, SheetHeader, TenantMark } from "@/components/kit";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useStore } from "@/data/store";
@@ -76,6 +76,10 @@ export default function Account() {
         </Section>
 
         <View className="border-border gap-1.5 border-t pt-4">
+          <View className="mb-1 flex-row items-center gap-2">
+            <InventaMark size={20} />
+            <Text className="font-display text-[16px]">Inventa</Text>
+          </View>
           <Text variant="small">
             Inventa adalah proyek contoh oleh <Text className="font-body-semibold text-foreground text-[13px]">SCRIPTA Team</Text>. Usaha, orang, dan nomor di
             sini fiktif. Tanggal demo dikunci di 21 Des 2026.
