@@ -1,7 +1,7 @@
 import { addDays, formatDate, formatNumber } from "@inventa/domain";
-import { ChevronRight, CloudOff, Minus, Plus, X } from "lucide-react-native";
+import { Check, ChevronRight, CloudOff, Coffee, Minus, Pill, Plus, ShoppingBasket, X } from "lucide-react-native";
 import type { ComponentType, ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { tap } from "@/components/haptics";
@@ -38,15 +38,21 @@ export function ScreenHeader({ title, top, right, children }: { title: string; t
 export function SheetHeader({ kicker, title, tone, onClose }: { kicker: string; title: string; tone?: TaskTone; onClose: () => void }) {
   const insets = useSafeAreaInsets();
   return (
-    <View className="bg-background border-border border-b px-4 pb-3.5" style={{ paddingTop: Math.max(insets.top, 14) }}>
+    <View className="bg-background border-border border-b px-4 pb-3.5" style={{ paddingTop: Math.max(insets.top + 8, 14) }}>
       <View className="flex-row items-start gap-3">
         <View className="flex-1 gap-1">
-          <View className="flex-row items-center gap-1.5">
-            {tone ? <View className="h-2 w-2 rounded-full" style={{ backgroundColor: KIND[tone].fg }} /> : null}
-            <Text variant="small" className="font-body-medium" style={tone ? { color: KIND[tone].fg } : undefined}>
+          {tone ? (
+            <View className="flex-row items-center gap-2">
+              <Stamp tone={tone} />
+              <Text variant="code" className="text-muted-foreground text-[12px]">
+                {kicker}
+              </Text>
+            </View>
+          ) : (
+            <Text variant="small" className="font-body-medium">
               {kicker}
             </Text>
-          </View>
+          )}
           <Text variant="title" accessibilityRole="header">
             {title}
           </Text>
@@ -59,7 +65,7 @@ export function SheetHeader({ kicker, title, tone, onClose }: { kicker: string; 
             tap();
             onClose();
           }}
-          className="bg-secondary active:bg-input h-9 w-9 items-center justify-center rounded-full"
+          className="bg-secondary active:bg-border h-10 w-10 items-center justify-center rounded-md"
         >
           <X size={19} color={color.muted} strokeWidth={2.4} />
         </Pressable>
@@ -85,7 +91,7 @@ export function Section({ title, aside, children, className }: { title: string; 
 
 /** White group with hairline dividers between its rows. */
 export function Group({ children, className }: { children: ReactNode; className?: string }) {
-  return <View className={cn("bg-card border-border overflow-hidden rounded-xl border", className)}>{children}</View>;
+  return <View className={cn("bg-card border-border overflow-hidden rounded-lg border", className)}>{children}</View>;
 }
 
 /** One row of a Group. Dividers are inset past the leading icon, like iOS. */
@@ -128,7 +134,7 @@ export function Row({
         tap();
         onPress();
       }}
-      className={cn(base, "active:bg-secondary web:hover:bg-[#FAFAF7]")}
+      className={cn(base, "active:bg-secondary web:hover:bg-[#F7F4EC]")}
     >
       {body}
     </Pressable>
@@ -138,48 +144,84 @@ export function Row({
 /** Square icon on a tinted ground: marks the kind of a row at a glance. */
 export function IconTile({ icon: Icon, fg = color.primary, bg = color.accent, size = 36 }: { icon: IconType; fg?: string; bg?: string; size?: number }) {
   return (
-    <View className="items-center justify-center rounded-[9px]" style={{ width: size, height: size, backgroundColor: bg }}>
+    <View className="items-center justify-center rounded-md" style={{ width: size, height: size, backgroundColor: bg }}>
       <Icon size={size * 0.5} color={fg} strokeWidth={2.1} />
     </View>
   );
 }
 
-export function TenantMark({ name, accent, size = 32 }: { name: string; accent: string; size?: number }) {
-  const initials = name
-    .split(" ")
-    .filter((w) => w.length > 2)
-    .slice(-2)
-    .map((w) => w[0])
-    .join("");
+/**
+ * Sample logo for a demo business: a Lucide icon (ISC licence) for its trade
+ * on a square in the business's own colour. Same mapping as the web app.
+ */
+const TRADE_ICON = { cafe: Coffee, pharmacy: Pill, grocery: ShoppingBasket } as const;
+
+export function TenantMark({ type, accent, size = 32 }: { type: keyof typeof TRADE_ICON; accent: string; size?: number }) {
+  const Icon = TRADE_ICON[type];
   return (
-    <View className="items-center justify-center rounded-lg" style={{ width: size, height: size, backgroundColor: accent }}>
-      <Text className="font-display text-white" style={{ fontSize: size * 0.38, lineHeight: size * 0.5 }}>
-        {initials}
+    <View className="items-center justify-center rounded-[4px]" style={{ width: size, height: size, backgroundColor: accent }}>
+      <Icon size={Math.round(size * 0.56)} color="#FFFDF8" strokeWidth={2.1} />
+    </View>
+  );
+}
+
+/**
+ * Sync state as a strip above the tab bar. Quiet while everything is sent;
+ * it only appears when records are waiting (offline) or on their way, and
+ * says what will happen next.
+ */
+export function useSyncState() {
+  const { online, pending } = useStore();
+  return !online ? ("offline" as const) : pending > 0 ? ("sending" as const) : null;
+}
+
+export const SYNC_BAR_HEIGHT = 40;
+
+export function SyncBar() {
+  const { pending } = useStore();
+  const state = useSyncState();
+  if (!state) return null;
+  const offline = state === "offline";
+  const text = offline
+    ? pending > 0
+      ? `Luring. ${pending} catatan tersimpan di ponsel, dikirim saat ada sinyal.`
+      : "Luring. Catatan baru tetap tersimpan di ponsel."
+    : `Mengirim ${pending} catatan…`;
+  return (
+    <View
+      accessibilityLiveRegion="polite"
+      accessibilityRole="text"
+      className={cn("flex-row items-center gap-2.5 border-t px-4", offline ? "bg-expiry-soft border-expiry/30" : "bg-card border-border")}
+      style={{ height: SYNC_BAR_HEIGHT }}
+    >
+      {offline ? <CloudOff size={16} color={color.expiry} strokeWidth={2.3} /> : <ActivityIndicator size="small" color={color.muted} />}
+      <Text numberOfLines={1} className={cn("font-body-medium flex-1 text-[13px] leading-4", offline ? "text-expiry" : "text-muted-foreground")}>
+        {text}
       </Text>
     </View>
   );
 }
 
-/** Sync state, always visible: saved, sending, or offline with a queue. */
-export function SyncStatus() {
-  const { online, pending } = useStore();
-  const state = !online ? "offline" : pending > 0 ? "sending" : "synced";
-  const text = state === "offline" ? `Luring · ${pending} antre` : state === "sending" ? `Mengirim ${pending}` : "Tersimpan";
+/**
+ * Task-kind stamp: the same mono caps label, thin rule and faint fill as the
+ * web app's `stamp` utility, so a "PESAN ULANG" looks identical on both.
+ */
+export function Stamp({ tone, label }: { tone: TaskTone; label?: string }) {
+  const fg = KIND[tone].fg;
   return (
-    <View
-      accessibilityRole="text"
-      accessibilityLabel={state === "offline" ? `Luring, ${pending} catatan menunggu dikirim` : text}
-      className={cn(
-        "h-8 flex-row items-center gap-1.5 rounded-full border px-3",
-        state === "offline" ? "border-expiry/30 bg-expiry-soft" : "border-border bg-card",
-      )}
-    >
-      {state === "offline" ? (
-        <CloudOff size={13} color={color.expiry} strokeWidth={2.4} />
-      ) : (
-        <View className={cn("h-1.5 w-1.5 rounded-full", state === "sending" ? "bg-expiry" : "bg-primary")} />
-      )}
-      <Text className={cn("font-body-medium text-[13px] leading-4", state === "offline" ? "text-expiry" : "text-muted-foreground")}>{text}</Text>
+    <View className="self-start rounded-[3px] border px-1.5" style={{ borderColor: `${fg}73`, backgroundColor: `${fg}14` }}>
+      <Text className="font-mono-medium text-[10.5px] uppercase leading-[18px] tracking-[0.6px]" style={{ color: fg }}>
+        {label ?? KIND[tone].label}
+      </Text>
+    </View>
+  );
+}
+
+/** Rank square for ordered work lists; matches the web list's 01, 02, 03. */
+export function RankBox({ n, active }: { n: number; active?: boolean }) {
+  return (
+    <View className={cn("h-8 w-8 items-center justify-center rounded-[4px] border", active ? "bg-ink border-ink" : "bg-sheet border-ink/80")}>
+      <Text className={cn("font-mono-medium text-[12px] leading-4", active ? "text-sheet" : "text-foreground")}>{String(n).padStart(2, "0")}</Text>
     </View>
   );
 }
@@ -206,13 +248,13 @@ export function Stepper({
   };
   const atMin = value <= min;
   return (
-    <View className="bg-card border-input h-16 flex-row items-center gap-2 rounded-xl border p-1.5">
+    <View className="bg-card border-input h-16 flex-row items-center gap-2 rounded-lg border p-1.5">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Kurangi ${label}`}
         disabled={atMin}
         onPress={() => change(value - step)}
-        className={cn("bg-secondary active:bg-input h-full w-14 items-center justify-center rounded-lg", atMin && "opacity-40")}
+        className={cn("bg-secondary active:bg-border h-full w-14 items-center justify-center rounded-md", atMin && "opacity-40")}
       >
         <Minus size={22} color={color.ink} strokeWidth={2.4} />
       </Pressable>
@@ -232,7 +274,7 @@ export function Stepper({
         accessibilityRole="button"
         accessibilityLabel={`Tambah ${label}`}
         onPress={() => change(value + step)}
-        className="bg-primary active:bg-[#0B564E] h-full w-14 items-center justify-center rounded-lg"
+        className="bg-primary active:bg-[#0B564E] h-full w-14 items-center justify-center rounded-md"
       >
         <Plus size={22} color={color.white} strokeWidth={2.4} />
       </Pressable>
@@ -243,7 +285,7 @@ export function Stepper({
 /** iOS-style segmented control. */
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { key: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} className="bg-secondary h-11 flex-row rounded-[10px] p-[3px]">
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} className="bg-secondary h-11 flex-row rounded-md p-[3px]">
       {options.map((o) => {
         const on = o.key === value;
         return (
@@ -255,7 +297,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
               tap();
               onChange(o.key);
             }}
-            className={cn("flex-1 items-center justify-center rounded-lg", on && "bg-card border-border border")}
+            className={cn("flex-1 items-center justify-center rounded-[4px]", on && "bg-card border-border border")}
           >
             <Text className={cn("text-[15px] leading-5", on ? "font-body-semibold" : "font-body-medium text-muted-foreground")} numberOfLines={1}>
               {o.label}
@@ -277,8 +319,8 @@ export function DaysMeter({ days, leadTime }: { days: number | null; leadTime: n
       <Text className="font-body-medium text-[13px] leading-4" style={{ color: tone }}>
         {days >= 99 ? "99+" : formatNumber(Math.round(days * 10) / 10)} hari
       </Text>
-      <View className="bg-secondary h-1 w-14 overflow-hidden rounded-full">
-        <View className="h-1 rounded-full" style={{ width: `${fill * 100}%`, backgroundColor: tone }} />
+      <View className="bg-secondary h-1 w-14 overflow-hidden rounded-[1px]">
+        <View className="h-1" style={{ width: `${fill * 100}%`, backgroundColor: tone }} />
       </View>
     </View>
   );
@@ -295,7 +337,7 @@ export function Notice({ tone = "neutral", title, children, className }: { tone?
   }[tone];
   const ink = { neutral: "", ok: "text-accent-foreground", reorder: "text-reorder", expiry: "text-expiry", recount: "text-recount" }[tone];
   return (
-    <View className={cn("gap-1 rounded-xl border px-4 py-3.5", ground, className)} accessibilityRole={tone === "reorder" ? "alert" : undefined}>
+    <View className={cn("gap-1 rounded-lg border px-4 py-3.5", ground, className)} accessibilityRole={tone === "reorder" ? "alert" : undefined}>
       {title ? <Text className={cn("font-body-semibold", ink)}>{title}</Text> : null}
       {typeof children === "string" ? <Text className="text-[15px] leading-[22px]">{children}</Text> : children}
     </View>
@@ -333,10 +375,11 @@ export function ToastHost({ bottom }: { bottom: number }) {
     <View
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
-      className="bg-ink absolute left-3 right-3 min-h-[52px] flex-row items-center gap-2 rounded-xl pl-4 pr-1.5"
+      className="bg-ink absolute left-3 right-3 min-h-[52px] flex-row items-center gap-2.5 rounded-lg pl-4 pr-1.5"
       style={{ bottom }}
     >
-      <Text className="font-body-medium flex-1 py-3 text-[15px] leading-5 text-white" onPress={dismissToast}>
+      <Check size={17} color="#E3B23C" strokeWidth={2.75} />
+      <Text className="font-body-medium text-sheet flex-1 py-3 text-[15px] leading-5" onPress={dismissToast}>
         {toast.message}
       </Text>
       {toast.undoEventId ? (
@@ -344,7 +387,7 @@ export function ToastHost({ bottom }: { bottom: number }) {
           accessibilityRole="button"
           hitSlop={8}
           onPress={() => undo(toast.undoEventId!)}
-          className="h-10 justify-center rounded-lg px-3 active:bg-white/10"
+          className="h-10 justify-center rounded-md px-3 active:bg-white/10"
         >
           <Text className="font-body-semibold text-[15px] text-[#8FD3C8]">Batalkan</Text>
         </Pressable>
@@ -356,7 +399,7 @@ export function ToastHost({ bottom }: { bottom: number }) {
 /** Expiry date for a new batch, nudged a day at a time. */
 export function ExpiryField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <View className="bg-expiry-soft flex-row items-center gap-2 rounded-xl py-2 pl-4 pr-2">
+    <View className="bg-expiry-soft border-expiry/25 flex-row items-center gap-2 rounded-lg border py-2 pl-4 pr-2">
       <View className="flex-1">
         <Text variant="small" className="text-expiry">
           Kedaluwarsa batch baru
@@ -372,7 +415,7 @@ export function ExpiryField({ value, onChange }: { value: string; onChange: (v: 
             tap();
             onChange(addDays(value, d));
           }}
-          className="bg-card active:bg-secondary h-11 w-12 items-center justify-center rounded-lg"
+          className="bg-card active:bg-secondary h-11 w-12 items-center justify-center rounded-md"
         >
           <Text className="font-body-semibold text-[15px]">{d < 0 ? "−1" : "+1"}</Text>
         </Pressable>

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 function Card({ className, ...props }: React.ComponentProps<typeof View>) {
   return (
     <TextClassContext.Provider value="text-card-foreground">
-      <View className={cn("bg-card border-border overflow-hidden rounded-xl border", className)} {...props} />
+      <View className={cn("bg-card border-border overflow-hidden rounded-lg border", className)} {...props} />
     </TextClassContext.Provider>
   );
 }

@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 
 // From React Native Reusables (badge.tsx). Inventa adds one variant per task
 // kind, the same three colors the web app uses, and squares the corners a
-// little so a badge reads as a label, not a button.
-const badgeVariants = cva("shrink-0 flex-row items-center self-start gap-1 rounded-md px-1.5 py-[3px]", {
+// to 3 px so a badge reads as a printed label, never as a pill.
+const badgeVariants = cva("shrink-0 flex-row items-center self-start gap-1 rounded-[3px] px-1.5 py-[3px]", {
   variants: {
     variant: {
       default: "bg-primary",

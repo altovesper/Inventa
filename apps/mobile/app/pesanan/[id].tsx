@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { success, tap } from "@/components/haptics";
 import { ActionBar, EmptyState, ExpiryField, SheetHeader, Stepper } from "@/components/kit";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { type MovementEvent, demoNow, localId } from "@/data/events";
@@ -93,15 +92,15 @@ export default function ReceiveOrder() {
       <SheetHeader kicker={`Barang datang · ${order.number}`} title={order.supplierName} onClose={close} />
       <ScrollView contentContainerClassName="gap-3 p-4 pb-6">
         <View className="flex-row items-center gap-2">
-          <Badge variant={arrival.late ? "reorder" : "ok"} label={arrival.text} />
-          <Text variant="small">{order.lines.length} barang dipesan</Text>
+          <Text className={cn("font-body-semibold text-[14px]", arrival.late ? "text-reorder" : "text-primary")}>{arrival.text}</Text>
+          <Text variant="small">· {order.lines.length} barang dipesan</Text>
         </View>
         <Text variant="muted">Centang yang benar-benar datang. Ubah jumlahnya bila kurang dari pesanan; sisanya tetap menunggu.</Text>
 
         {order.lines.map((l) => {
           const d = drafts[l.id]!;
           return (
-            <View key={l.id} className={cn("bg-card overflow-hidden rounded-xl border", d.on ? "border-border" : "border-border opacity-60")}>
+            <View key={l.id} className={cn("bg-card overflow-hidden rounded-lg border", d.on ? "border-border" : "border-border opacity-60")}>
               <Pressable
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: d.on }}
@@ -112,7 +111,7 @@ export default function ReceiveOrder() {
                 }}
                 className="min-h-16 flex-row items-center gap-3 px-4 py-3.5"
               >
-                <View className={cn("h-6 w-6 items-center justify-center rounded-md border-[1.5px]", d.on ? "bg-primary border-primary" : "border-input bg-card")}>
+                <View className={cn("h-6 w-6 items-center justify-center rounded-[4px] border-[1.5px]", d.on ? "bg-primary border-primary" : "border-input bg-card")}>
                   {d.on ? <Check size={16} color={color.white} strokeWidth={3} /> : null}
                 </View>
                 <View className="flex-1 gap-0.5">

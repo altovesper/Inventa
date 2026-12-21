@@ -4,7 +4,7 @@ import { ClipboardList, House, Package, ScanLine } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { tap } from "@/components/haptics";
-import { ToastHost } from "@/components/kit";
+import { SYNC_BAR_HEIGHT, SyncBar, ToastHost, useSyncState } from "@/components/kit";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { color } from "@/theme";
@@ -16,6 +16,7 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const bottom = Math.max(insets.bottom, 8);
+  const syncing = useSyncState() !== null;
 
   const item = (routeName: keyof typeof ICONS) => {
     const index = state.routes.findIndex((r) => r.name === routeName);
@@ -44,7 +45,8 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
 
   return (
     <>
-      <ToastHost bottom={56 + bottom + 10} />
+      <ToastHost bottom={56 + bottom + 10 + (syncing ? SYNC_BAR_HEIGHT : 0)} />
+      <SyncBar />
       <View className="bg-card border-border flex-row border-t" style={{ paddingBottom: bottom, height: 56 + bottom }}>
         {item("index")}
         <View className="flex-1 items-center justify-center">
@@ -55,7 +57,7 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
               tap();
               router.push("/pindai");
             }}
-            className="bg-primary active:bg-[#0B564E] h-11 w-[60px] items-center justify-center rounded-[14px]"
+            className="bg-primary active:bg-[#0B564E] h-11 w-[60px] items-center justify-center rounded-md"
           >
             <ScanLine size={24} color={color.white} strokeWidth={2.2} />
           </Pressable>
@@ -68,11 +70,16 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
 }
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
   return (
-    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.background } }}>
+    <>
+      <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.background } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="opname" />
       <Tabs.Screen name="produk" />
-    </Tabs>
+      </Tabs>
+      {/* Keeps scrolled content from running under the status bar. */}
+      <View pointerEvents="none" className="bg-background absolute left-0 right-0 top-0" style={{ height: insets.top }} />
+    </>
   );
 }

@@ -31,3 +31,7 @@ Pinus `#0F3D37`, krem `#F5F4F0`, karat `#B2421C`, karat terang `#E8774A` (hanya 
 - Memutar, memiringkan, atau memberi bayangan.
 - Mengganti warna peti. Karat berarti "perlu diurus".
 - Memindahkan peti ke rak atas atau menambah peti.
+
+## Logo contoh usaha
+
+Usaha di data demo (Kafe Teduh, Toko Sumber Rejeki, Apotek Sehat Sentosa) fiktif. Logonya ikon jenis usaha dari [Lucide](https://lucide.dev) (lisensi ISC) di atas kotak warna usaha: `Coffee` untuk kafe, `ShoppingBasket` untuk toko kelontong, `Pill` untuk apotek. Pemetaan yang sama ada di `apps/web/components/shell.tsx` dan `apps/mobile/src/components/kit.tsx`.

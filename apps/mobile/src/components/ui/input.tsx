@@ -9,7 +9,7 @@ function Input({ className, ...props }: React.ComponentProps<typeof TextInput>) 
     <TextInput
       placeholderTextColor={color.faint}
       className={cn(
-        "font-body border-input bg-card text-foreground h-12 w-full rounded-[10px] border px-3.5 text-base",
+        "font-body border-input bg-card text-foreground h-12 w-full rounded-md border px-3.5 text-base",
         props.editable === false && "opacity-50",
         Platform.select({ web: "outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30" }),
         className,

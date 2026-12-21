@@ -5,7 +5,7 @@ import { Search, X } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { FlatList, Pressable, TextInput, View } from "react-native";
 import { tap } from "@/components/haptics";
-import { DaysMeter, EmptyState, ScreenHeader, Segmented, SyncStatus } from "@/components/kit";
+import { DaysMeter, EmptyState, ScreenHeader, Segmented } from "@/components/kit";
 import { Text } from "@/components/ui/text";
 import { useStore } from "@/data/store";
 import { cn } from "@/lib/utils";
@@ -34,8 +34,8 @@ export default function Products() {
 
   return (
     <View className="flex-1">
-      <ScreenHeader title="Produk" right={<SyncStatus />}>
-        <View className="bg-secondary mt-3 h-11 flex-row items-center gap-2 rounded-[10px] px-3">
+      <ScreenHeader title="Produk">
+        <View className="bg-secondary mt-3 h-11 flex-row items-center gap-2 rounded-md px-3">
           <Search size={18} color={color.muted} strokeWidth={2.2} />
           <TextInput
             value={query}
@@ -79,7 +79,7 @@ export default function Products() {
           </View>
         }
         ListEmptyComponent={
-          <View className="bg-card border-border rounded-xl border">
+          <View className="bg-card border-border rounded-lg border">
             <EmptyState
               title={query ? `Tidak ada "${query}".` : "Tidak ada produk di sini."}
               body={query ? "Periksa ejaan, atau cari dengan SKU atau barcode." : "Coba saringan lain."}
@@ -99,8 +99,8 @@ export default function Products() {
               }}
               className={cn(
                 "bg-card border-border active:bg-secondary min-h-[68px] flex-row items-center gap-3 border-x px-4 py-3",
-                first && "rounded-t-xl border-t",
-                last && "rounded-b-xl border-b",
+                first && "rounded-t-lg border-t",
+                last && "rounded-b-lg border-b",
               )}
             >
               {!first ? <View className="bg-hairline absolute left-4 right-0 top-0 h-px" /> : null}

@@ -6,7 +6,6 @@ import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { tap } from "@/components/haptics";
 import { EmptyState, Group, Row, Section } from "@/components/kit";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
@@ -123,7 +122,11 @@ export default function ProductDetail() {
                       </Text>
                       <Text variant="small">Kedaluwarsa {formatDate(b.expiresOn)}</Text>
                     </View>
-                    {d < 0 ? <Badge variant="reorder" label="Lewat tanggal" /> : d <= 7 ? <Badge variant="expiry" label={`${d} hari lagi`} /> : null}
+                    {d < 0 ? (
+                      <Text className="font-body-semibold text-reorder text-[13px]">Lewat tanggal</Text>
+                    ) : d <= 7 ? (
+                      <Text className="font-body-semibold text-expiry text-[13px]">{d} hari lagi</Text>
+                    ) : null}
                     <Text className="font-display min-w-[52px] text-right text-[17px]">
                       {formatNumber(b.qty)} <Text variant="small">{product.baseUnit}</Text>
                     </Text>

@@ -11,7 +11,7 @@ import { color } from "@/theme";
 // shadow, haptic on press, and an optional leading icon.
 const buttonVariants = cva(
   cn(
-    "group shrink-0 flex-row items-center justify-center gap-2 rounded-[10px]",
+    "group shrink-0 flex-row items-center justify-center gap-2 rounded-md",
     Platform.select({ web: "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 transition-colors" }),
   ),
   {

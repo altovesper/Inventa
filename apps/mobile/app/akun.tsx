@@ -21,7 +21,13 @@ export default function Account() {
           const people = memberships.filter((m) => m.tenantId === tenantId);
           const t = people[0]!;
           return (
-            <Section key={tenantId} title={t.tenantName}>
+            <View key={tenantId} className="gap-2">
+              <View className="flex-row items-center gap-2.5 px-1">
+                <TenantMark type={t.businessType} accent={t.accentColor} size={28} />
+                <Text variant="heading" accessibilityRole="header">
+                  {t.tenantName}
+                </Text>
+              </View>
               <Group>
                 {people.map((m, i) => {
                   const on = m.tenantId === me.tenantId && m.userId === me.userId;
@@ -29,7 +35,6 @@ export default function Account() {
                     <Row
                       key={m.userId}
                       first={i === 0}
-                      inset={60}
                       chevron={false}
                       accessibilityRole="radio"
                       accessibilityState={{ selected: on }}
@@ -39,7 +44,6 @@ export default function Account() {
                         close();
                       }}
                     >
-                      <TenantMark name={t.tenantName} accent={t.accentColor} size={32} />
                       <View className="flex-1">
                         <Text variant="strong">{m.userName}</Text>
                         <Text variant="small">{ROLE_LABEL[m.role]}</Text>
@@ -49,7 +53,7 @@ export default function Account() {
                   );
                 })}
               </Group>
-            </Section>
+            </View>
           );
         })}
         <Text variant="small" className="-mt-4 px-1">

@@ -70,13 +70,13 @@ export default function Scanner() {
             tap();
             close();
           }}
-          className="h-11 w-11 items-center justify-center rounded-full bg-white/10 active:bg-white/20"
+          className="h-11 w-11 items-center justify-center rounded-md bg-white/10 active:bg-white/20"
         >
           <X size={22} color={color.white} strokeWidth={2.2} />
         </Pressable>
       </View>
 
-      <View className="mx-4 flex-1 overflow-hidden rounded-2xl bg-[#13201D]">
+      <View className="mx-4 flex-1 overflow-hidden rounded-lg bg-[#10231F]">
         {cameraReady ? (
           <CameraView
             style={StyleSheet.absoluteFill}
@@ -108,10 +108,10 @@ export default function Scanner() {
         </View>
       </View>
 
-      <View className="bg-card mt-4 rounded-t-[20px] px-4 pt-2" style={{ paddingBottom: insets.bottom + 16 }}>
+      <View className="bg-card mt-4 rounded-t-[14px] px-4 pt-2" style={{ paddingBottom: insets.bottom + 16 }}>
         <View className="bg-input mb-3 h-1 w-9 self-center rounded-full" />
         {counting && lastCount ? (
-          <View accessibilityLiveRegion="polite" className="bg-accent mb-3 flex-row items-center gap-3 rounded-xl px-4 py-3">
+          <View accessibilityLiveRegion="polite" className="bg-accent mb-3 flex-row items-center gap-3 rounded-lg px-4 py-3">
             <Text variant="strong" className="flex-1" numberOfLines={1}>
               {lastCount.name}
             </Text>
@@ -191,7 +191,7 @@ export default function Scanner() {
                     tap();
                     handle(p.barcode ?? p.sku);
                   }}
-                  className="bg-background border-border active:bg-secondary w-40 gap-1 rounded-xl border px-3 py-2.5"
+                  className="bg-background border-border active:bg-secondary w-40 gap-1 rounded-lg border px-3 py-2.5"
                 >
                   <Text className="font-body-medium text-[14px] leading-5" numberOfLines={1}>
                     {p.name}
