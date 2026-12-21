@@ -34,4 +34,12 @@ Pinus `#0F3D37`, krem `#F5F4F0`, karat `#B2421C`, karat terang `#E8774A` (hanya 
 
 ## Logo contoh usaha
 
-Usaha di data demo (Kafe Teduh, Toko Sumber Rejeki, Apotek Sehat Sentosa) fiktif. Logonya ikon jenis usaha dari [Lucide](https://lucide.dev) (lisensi ISC) di atas kotak warna usaha: `Coffee` untuk kafe, `ShoppingBasket` untuk toko kelontong, `Pill` untuk apotek. Pemetaan yang sama ada di `apps/web/components/shell.tsx` dan `apps/mobile/src/components/kit.tsx`.
+Usaha di data demo (Kafe Teduh, Toko Sumber Rejeki, Apotek Sehat Sentosa) fiktif. Logonya ikon isi penuh dari [Phosphor Icons](https://phosphoricons.com) (lisensi MIT) di atas bentuk berwarna usaha:
+
+| Usaha | Ikon Phosphor | Bentuk |
+|---|---|---|
+| Kafe Teduh | `coffee` | lingkaran |
+| Toko Sumber Rejeki | `storefront` | persegi |
+| Apotek Sehat Sentosa | `first-aid` | persegi membulat |
+
+Path ikonnya ada di `packages/db/src/seed/logos.ts` dan dipakai web maupun mobile.

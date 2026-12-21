@@ -19,6 +19,7 @@ import {
 import { sql } from "drizzle-orm";
 import { ArrowLeft, ArrowUpRight, Check, Clock3, Copy, Minus, Plus, Undo2, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   cancelOrder,
@@ -113,7 +114,7 @@ export function TodayScreen() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section className="grid grid-cols-[minmax(0,1fr)_420px] items-center gap-12">
+      <section className="grid grid-cols-[minmax(0,1fr)_448px] items-center gap-8">
         <div>
           <Eyebrow>Hari ini · {formatDate(v.today, { weekday: true })}</Eyebrow>
           <h1 className="mt-4 max-w-[720px] text-[40px] font-bold leading-[1.08] tracking-[-0.015em]">
@@ -149,6 +150,9 @@ export function TodayScreen() {
             <span className="flex items-center gap-1.5">
               <Kbd>T</Kbd> tunda sampai besok
             </span>
+            <Link href={`/app/${tenant.slug}/panduan`} className="font-bold text-teal underline-offset-4 hover:underline">
+              Baru di sini? Baca panduan
+            </Link>
           </p>
         </div>
         <Recap view={v} filter={filter} onFilter={(f) => (setFilter(f), setOrderFor(null), setSelectedKey(null))} />
@@ -291,7 +295,7 @@ function Recap({ view, filter, onFilter }: { view: TodayView; filter: Filter; on
       </div>
       <div className="mx-5 flex items-baseline justify-between border-t-[1.5px] border-ink py-3">
         <span className="text-[14px] font-bold">Dipertaruhkan</span>
-        <span className="tally font-display text-[26px] font-bold tabular">{formatRupiah(view.summary.totalImpact)}</span>
+        <span className="font-display text-[26px] font-bold tabular">{formatRupiah(view.summary.totalImpact)}</span>
       </div>
       <dl className="grid grid-cols-3 divide-x-[1.5px] divide-ink/10 border-t-[1.5px] border-ink/12">
         <RecapStat label="Nilai stok" value={formatRupiahShort(view.stockValue)} />
@@ -304,7 +308,7 @@ function Recap({ view, filter, onFilter }: { view: TodayView; filter: Filter; on
 
 function RecapStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="px-4 py-2.5">
+    <div className="px-5 py-2.5 first:pl-5">
       <dt className="label-mono text-[10px]">{label}</dt>
       <dd className="mt-0.5 font-display text-[17px] font-bold tabular">{value}</dd>
     </div>
@@ -358,8 +362,8 @@ function TaskRow({
         </span>
         <span className="min-w-0">
           <span className="flex items-center gap-2.5">
-            <span className={cx("stamp", kind.text)}>{kind.label}</span>
-            <span className={cx("flex items-center gap-1 text-[12.5px]", due.late ? "font-bold text-rust" : "text-muted")}>
+            <span className={cx("stamp shrink-0", kind.text)}>{kind.label}</span>
+            <span className={cx("flex items-center gap-1 whitespace-nowrap text-[12.5px]", due.late ? "font-bold text-rust" : "text-muted")}>
               {due.late ? <Clock3 aria-hidden size={13} strokeWidth={2.5} /> : null}
               {due.text}
             </span>
@@ -434,7 +438,7 @@ function TaskPanel({
       <div className="px-6 py-5">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="tally font-display text-[40px] font-bold leading-none tabular">{formatRupiah(task.impact)}</p>
+            <p className="font-display text-[40px] font-bold leading-none tabular">{formatRupiah(task.impact)}</p>
             <p className="mt-2 text-[13.5px] text-muted">{task.impactLabel.split(" ").slice(1).join(" ")}</p>
           </div>
           <div className="text-right">
@@ -735,7 +739,7 @@ function OrderPanel({
         </table>
         <p className="mt-3 flex items-baseline justify-between">
           <span className="text-[13.5px] font-bold">Perkiraan biaya</span>
-          <span className="tally font-display text-[22px] font-bold tabular">{formatRupiah(estimate)}</span>
+          <span className="font-display text-[22px] font-bold tabular">{formatRupiah(estimate)}</span>
         </p>
 
         <div className="mt-5 rounded-sm border-[1.5px] border-dashed border-ink/35 bg-paper/70">

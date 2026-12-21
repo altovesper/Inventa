@@ -108,16 +108,6 @@
   box-shadow: var(--shadow-ink-lg);
 }
 
-/* Accounting double rule under a total. */
-@utility tally {
-  text-decoration-line: underline;
-  text-decoration-style: double;
-  text-decoration-color: var(--color-rust);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.16em;
-  text-decoration-skip-ink: none;
-}
-
 /* Thin rule under the header, the brass edge of the cover. */
 @utility barcode {
   height: 3px;

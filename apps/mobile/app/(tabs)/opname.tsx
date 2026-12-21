@@ -188,7 +188,7 @@ function CountRow({
           onChangeText={setText}
           onEndEditing={(e) => commit(e.nativeEvent.text)}
           onBlur={() => commit(text)}
-          placeholder="–"
+          placeholder="?"
           placeholderTextColor={color.faint}
           keyboardType="decimal-pad"
           selectTextOnFocus

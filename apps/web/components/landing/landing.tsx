@@ -1,9 +1,10 @@
 import { type TaskKind, formatDate, formatNumber, formatRupiah } from "@inventa/domain";
-import { ArrowRight, ArrowUpRight, Check, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Mail, Monitor, Smartphone } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LandingData } from "@/lib/landing-data";
-import { InventaMark, buttonClass, cx } from "../ui";
+import { InventaMark, ScriptaLogo, buttonClass, cx } from "../ui";
 import { ForecastDemo } from "./forecast-demo";
 
 const KIND: Record<TaskKind, { label: string; text: string; bar: string }> = {
@@ -24,6 +25,7 @@ export function Landing({ data }: { data: LandingData }) {
       <main id="isi">
         <Hero data={data} />
         <StatStrip data={data} />
+        <TwoApps />
         <Features data={data} />
         <Proof data={data} />
         <HowItWorks />
@@ -31,6 +33,7 @@ export function Landing({ data }: { data: LandingData }) {
       </main>
       <footer className="border-t-[1.5px] border-ink/15">
         <div className={cx(WRAP, "flex h-16 items-center gap-3 text-[13px] text-muted")}>
+          <ScriptaLogo size={26} />
           <span>
             Inventa adalah proyek contoh oleh <strong className="text-ink">SCRIPTA Team</strong>. Usaha, orang, nomor, dan angka di
             halaman ini fiktif.
@@ -58,6 +61,7 @@ function Header() {
           </Link>
           <nav aria-label="Bagian halaman" className="flex gap-1 text-[14px] font-semibold text-sheet/85">
             {[
+              ["#web-dan-mobile", "Web dan mobile"],
               ["#fitur", "Fitur"],
               ["#coba", "Coba hitung"],
               ["#cara-kerja", "Cara kerja"],
@@ -125,7 +129,7 @@ function AppSnapshot({ data }: { data: LandingData }) {
           </div>
           <div className="text-right">
             <p className="label-mono">Dipertaruhkan</p>
-            <p className="tally font-display text-[24px] font-bold tabular">{formatRupiah(data.totalImpact)}</p>
+            <p className="font-display text-[24px] font-bold tabular">{formatRupiah(data.totalImpact)}</p>
           </div>
         </div>
         <ol>
@@ -258,7 +262,7 @@ function Features({ data }: { data: LandingData }) {
             </div>
             <div className="mx-5 flex items-baseline justify-between border-t-[1.5px] border-ink py-3.5">
               <span className="font-bold">Dipertaruhkan hari ini</span>
-              <span className="tally font-display text-[28px] font-bold tabular">{formatRupiah(data.totalImpact)}</span>
+              <span className="font-display text-[28px] font-bold tabular">{formatRupiah(data.totalImpact)}</span>
             </div>
           </div>
         </Feature>
@@ -484,13 +488,16 @@ function Closing() {
   return (
     <section className={cx(WRAP, "pb-24")}>
       <div className="sheet grid grid-cols-[minmax(0,1fr)_auto] items-center gap-10 px-10 py-10">
-        <div>
-          <p className="eyebrow">Proyek contoh oleh SCRIPTA Team</p>
-          <h2 className="mt-4 text-[34px] font-bold leading-10">Punya usaha atau ide aplikasi yang mirip?</h2>
-          <p className="mt-3 max-w-[620px] text-[16px] leading-7 text-muted">
-            Inventa dibuat untuk menunjukkan cara SCRIPTA Team merancang produk: riset, model data, desain, sampai aplikasi web dan
-            mobile. Ceritakan kebutuhanmu, kami bantu mewujudkannya.
-          </p>
+        <div className="flex items-start gap-7">
+          <ScriptaLogo size={76} />
+          <div>
+            <p className="eyebrow">Proyek contoh oleh SCRIPTA Team</p>
+            <h2 className="mt-4 text-[34px] font-bold leading-10">Punya usaha atau ide aplikasi yang mirip?</h2>
+            <p className="mt-3 max-w-[620px] text-[16px] leading-7 text-muted">
+              Inventa dibuat untuk menunjukkan cara SCRIPTA Team merancang produk: riset, model data, desain, sampai aplikasi web dan
+              mobile. Ceritakan kebutuhanmu, kami bantu mewujudkannya.
+            </p>
+          </div>
         </div>
         <div className="flex flex-col gap-3">
           <a href="https://scripta.web.id" target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "lg")}>
@@ -502,5 +509,85 @@ function Closing() {
         </div>
       </div>
     </section>
+  );
+}
+
+const SHOTS = [
+  { src: "/shots/mobile-hari-ini.webp", title: "Hari ini", body: "Tugas yang sama dengan web, urut nilai Rupiah." },
+  { src: "/shots/mobile-terima-barang.webp", title: "Terima barang", body: "Centang barang yang datang, stok bertambah." },
+  { src: "/shots/mobile-opname.webp", title: "Opname", body: "Hitung buta dengan pemindai barcode." },
+];
+
+function TwoApps() {
+  return (
+    <section id="web-dan-mobile" className={cx(WRAP, "scroll-mt-24 pt-24")}>
+      <SectionHead eyebrow="Web dan mobile" title="Pemilik di meja, staf di gudang.">
+        Inventa terdiri dari dua aplikasi yang membaca buku stok yang sama. Web untuk memutuskan, ponsel untuk mencatat. Istilah,
+        status, dan warnanya sama persis, jadi tidak ada yang perlu belajar dua kali.
+      </SectionHead>
+
+      <div className="mt-12 grid grid-cols-[minmax(0,0.78fr)_minmax(0,1fr)] items-start gap-14">
+        <div className="space-y-4">
+          <Role
+            icon={Monitor}
+            name="Aplikasi web"
+            who="Pemilik dan manajer, di laptop"
+            items={["Daftar kerja Hari ini dan rekap kerugian", "Stok, sisa hari, dan kartu stok tiap produk", "Pesanan ke pemasok lewat draf WhatsApp"]}
+          />
+          <Role
+            icon={Smartphone}
+            name="Aplikasi mobile"
+            who="Staf gudang, di ponsel Android dan iOS"
+            items={["Terima barang dari pesanan pemasok", "Catat barang masuk dan keluar dengan alasan", "Opname dengan kamera, tetap jalan tanpa sinyal"]}
+          />
+          <p className="rounded-md border-[1.5px] border-ink/15 bg-sheet px-4 py-3 text-[13.5px] leading-[21px] text-muted">
+            Di produk sungguhan keduanya menulis ke satu Postgres, jadi barang yang diterima di ponsel langsung tampil di web. Di demo
+            ini tiap perangkat memegang salinan data contoh sendiri.
+          </p>
+        </div>
+
+        <ul className="grid grid-cols-3 gap-5">
+          {SHOTS.map((shot) => (
+            <li key={shot.src}>
+              <div className="overflow-hidden rounded-[22px] border-[1.5px] border-ink bg-ink p-[5px]">
+                <Image
+                  src={shot.src}
+                  alt={`Layar ${shot.title} di aplikasi mobile Inventa`}
+                  width={540}
+                  height={1200}
+                  className="h-auto w-full rounded-[17px]"
+                />
+              </div>
+              <p className="mt-3 text-[15px] font-bold">{shot.title}</p>
+              <p className="mt-0.5 text-[13px] leading-5 text-muted">{shot.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Role({ icon: Icon, name, who, items }: { icon: typeof Monitor; name: string; who: string; items: string[] }) {
+  return (
+    <div className="sheet p-5">
+      <div className="flex items-center gap-3">
+        <span className="flex size-9 items-center justify-center rounded-sm bg-pine text-sheet">
+          <Icon aria-hidden size={18} strokeWidth={2.2} />
+        </span>
+        <span>
+          <span className="block text-[17px] font-bold leading-5">{name}</span>
+          <span className="block text-[13px] text-muted">{who}</span>
+        </span>
+      </div>
+      <ul className="mt-4 space-y-2">
+        {items.map((item) => (
+          <li key={item} className="flex gap-2.5 text-[14.5px] leading-6">
+            <Check aria-hidden size={17} strokeWidth={2.5} className="mt-[3px] shrink-0 text-teal" />
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

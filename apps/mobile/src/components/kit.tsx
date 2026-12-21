@@ -1,9 +1,10 @@
+import { type BusinessType, BUSINESS_LOGOS } from "@inventa/db/logos";
 import { addDays, formatDate, formatNumber } from "@inventa/domain";
-import { Check, ChevronRight, CloudOff, Coffee, Minus, Pill, Plus, ShoppingBasket, X } from "lucide-react-native";
+import { Check, ChevronRight, CloudOff, Minus, Plus, X } from "lucide-react-native";
 import type { ComponentType, ReactNode } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
+import Svg, { G, Path, Rect } from "react-native-svg";
 import { tap } from "@/components/haptics";
 import { Text } from "@/components/ui/text";
 import { useStore } from "@/data/store";
@@ -150,18 +151,17 @@ export function IconTile({ icon: Icon, fg = color.primary, bg = color.accent, si
   );
 }
 
-/**
- * Sample logo for a demo business: a Lucide icon (ISC licence) for its trade
- * on a square in the business's own colour. Same mapping as the web app.
- */
-const TRADE_ICON = { cafe: Coffee, pharmacy: Pill, grocery: ShoppingBasket } as const;
-
-export function TenantMark({ type, accent, size = 32 }: { type: keyof typeof TRADE_ICON; accent: string; size?: number }) {
-  const Icon = TRADE_ICON[type];
+/** Sample logo of a demo business; same artwork as the web app. */
+export function TenantMark({ type, accent, size = 32 }: { type: BusinessType; accent: string; size?: number }) {
+  const logo = BUSINESS_LOGOS[type];
+  const radius = logo.shape === "circle" ? size / 2 : logo.shape === "rounded" ? size * 0.28 : size * 0.12;
   return (
-    <View className="items-center justify-center rounded-[4px]" style={{ width: size, height: size, backgroundColor: accent }}>
-      <Icon size={Math.round(size * 0.56)} color="#FFFDF8" strokeWidth={2.1} />
-    </View>
+    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <Rect width={size} height={size} rx={radius} fill={accent} />
+      <G transform={`translate(${size * 0.2} ${size * 0.2}) scale(${(size * 0.6) / 256})`}>
+        <Path d={logo.path} fill="#FFFDF8" />
+      </G>
+    </Svg>
   );
 }
 

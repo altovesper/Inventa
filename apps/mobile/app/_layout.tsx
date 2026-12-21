@@ -7,7 +7,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { InventaMark } from "@/components/kit";
@@ -16,6 +16,19 @@ import { StoreProvider } from "@/data/store";
 import { color } from "@/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/**
+ * On the web build the app is shown at phone width, centred, so a desktop
+ * browser does not stretch rows and the tab bar across the whole screen.
+ */
+function PhoneFrame({ children }: { children: React.ReactNode }) {
+  if (Platform.OS !== "web") return <>{children}</>;
+  return (
+    <View className="bg-secondary flex-1 items-center">
+      <View className="bg-background border-border w-full max-w-[430px] flex-1 overflow-hidden border-x">{children}</View>
+    </View>
+  );
+}
 
 function Booting() {
   return (
@@ -48,19 +61,21 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <StatusBar style="dark" />
-        <StoreProvider fallback={<Booting />}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="pindai" options={{ presentation: "fullScreenModal", animation: "fade" }} />
-            <Stack.Screen name="tugas/[key]" options={{ presentation: "modal" }} />
-            <Stack.Screen name="akun" options={{ presentation: "modal" }} />
-            <Stack.Screen name="pesanan/[id]" options={{ presentation: "modal" }} />
-            <Stack.Screen name="mutasi/[id]" options={{ presentation: "modal" }} />
-          </Stack>
-        </StoreProvider>
-      </SafeAreaProvider>
+      <PhoneFrame>
+        <SafeAreaProvider>
+          <StatusBar style="dark" />
+          <StoreProvider fallback={<Booting />}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="pindai" options={{ presentation: "fullScreenModal", animation: "fade" }} />
+              <Stack.Screen name="tugas/[key]" options={{ presentation: "modal" }} />
+              <Stack.Screen name="akun" options={{ presentation: "modal" }} />
+              <Stack.Screen name="pesanan/[id]" options={{ presentation: "modal" }} />
+              <Stack.Screen name="mutasi/[id]" options={{ presentation: "modal" }} />
+            </Stack>
+          </StoreProvider>
+        </SafeAreaProvider>
+      </PhoneFrame>
     </GestureHandlerRootView>
   );
 }
