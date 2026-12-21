@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { InventaMark } from "@/components/kit";
 import { Text } from "@/components/ui/text";
 import { StoreProvider } from "@/data/store";
 import { color } from "@/theme";
@@ -18,7 +19,8 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Booting() {
   return (
-    <View className="bg-background flex-1 items-center justify-center gap-3">
+    <View className="bg-background flex-1 items-center justify-center gap-5">
+      <InventaMark size={56} />
       <ActivityIndicator color={color.primary} />
       <Text variant="muted">Menyiapkan data contoh…</Text>
     </View>

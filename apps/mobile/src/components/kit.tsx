@@ -3,6 +3,7 @@ import { ChevronRight, CloudOff, Minus, Plus, X } from "lucide-react-native";
 import type { ComponentType, ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Path } from "react-native-svg";
 import { tap } from "@/components/haptics";
 import { Text } from "@/components/ui/text";
 import { useStore } from "@/data/store";
@@ -377,5 +378,18 @@ export function ExpiryField({ value, onChange }: { value: string; onChange: (v: 
         </Pressable>
       ))}
     </View>
+  );
+}
+
+/** Inventa mark: the I-shelf with one rust crate. Same paths as docs/brand. */
+export function InventaMark({ size = 40, tone = "light" }: { size?: number; tone?: "light" | "dark" }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityLabel="Inventa">
+      <Path
+        fill={tone === "light" ? color.pine : "#F5F4F0"}
+        d="M1 0H23A1 1 0 0 1 24 1V4A1 1 0 0 1 23 5H15V19H23A1 1 0 0 1 24 20V23A1 1 0 0 1 23 24H1A1 1 0 0 1 0 23V20A1 1 0 0 1 1 19H9V5H1A1 1 0 0 1 0 4V1A1 1 0 0 1 1 0Z"
+      />
+      <Path fill={tone === "light" ? color.reorder : "#E8774A"} d="M17.5 10H23A1 1 0 0 1 24 11V16.5A1 1 0 0 1 23 17.5H17.5A1 1 0 0 1 16.5 16.5V11A1 1 0 0 1 17.5 10Z" />
+    </Svg>
   );
 }
