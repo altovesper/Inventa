@@ -6,7 +6,7 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F2EFE6",
+    "backgroundColor": "#F5F4F0",
     "ios": {
       "bundleIdentifier": "id.web.scripta.inventa",
       "supportsTablet": false,
@@ -16,11 +16,19 @@
     },
     "android": {
       "package": "id.web.scripta.inventa",
-      "permissions": ["android.permission.CAMERA", "android.permission.VIBRATE"]
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.VIBRATE"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0F3D37"
+      }
     },
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-router",
@@ -28,7 +36,12 @@
       "expo-font",
       [
         "expo-splash-screen",
-        { "backgroundColor": "#0F3D37", "resizeMode": "contain" }
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 112,
+          "backgroundColor": "#F5F4F0",
+          "resizeMode": "contain"
+        }
       ],
       [
         "expo-camera",
@@ -40,6 +53,7 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }
