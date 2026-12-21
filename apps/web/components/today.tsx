@@ -779,7 +779,7 @@ function OrderPanel({
             {copied ? <Check size={15} strokeWidth={2.5} /> : <Copy size={15} strokeWidth={2.25} />} {copied ? "Tersalin" : "Salin pesan saja"}
           </Button>
           <p className="text-[12px] leading-[18px] text-muted">
-            WhatsApp hanya membuka draf; kamu yang menekan kirim. Nomor pemasok di demo ini fiktif.
+            WhatsApp hanya membuka draf; kamu yang menekan kirim.
           </p>
         </div>
       </div>

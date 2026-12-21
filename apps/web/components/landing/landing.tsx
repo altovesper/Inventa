@@ -35,8 +35,7 @@ export function Landing({ data }: { data: LandingData }) {
         <div className={cx(WRAP, "flex h-16 items-center gap-3 text-[13px] text-muted")}>
           <ScriptaLogo size={26} />
           <span>
-            Inventa adalah proyek contoh oleh <strong className="text-ink">SCRIPTA Team</strong>. Usaha, orang, nomor, dan angka di
-            halaman ini fiktif.
+            Inventa adalah proyek <strong className="text-ink">SCRIPTA Team</strong>.
           </span>
           <a href="https://scripta.web.id" target="_blank" rel="noopener noreferrer" className="ml-auto underline underline-offset-2 hover:text-ink">
             scripta.web.id
@@ -55,9 +54,6 @@ function Header() {
           <Link href="/" className="flex items-center gap-3">
             <InventaMark size={34} />
             <span className="font-display text-[22px] font-semibold">Inventa</span>
-            <span className="rounded-xs border border-sheet/35 px-1.5 font-mono text-[10.5px] uppercase leading-[18px] tracking-[0.08em] text-sheet/80">
-              Proyek contoh
-            </span>
           </Link>
           <nav aria-label="Bagian halaman" className="flex gap-1 text-[14px] font-semibold text-sheet/85">
             {[
@@ -72,7 +68,7 @@ function Header() {
             ))}
           </nav>
           <Link href="/app" className={buttonClass("secondary", "md", "ml-auto border-sheet bg-sheet hover:bg-paper")}>
-            Buka demo <ArrowRight aria-hidden size={16} strokeWidth={2.5} />
+            Buka aplikasi <ArrowRight aria-hidden size={16} strokeWidth={2.5} />
           </Link>
         </div>
       </div>
@@ -95,14 +91,14 @@ function Hero({ data }: { data: LandingData }) {
         </p>
         <div className="mt-8 flex gap-3">
           <Link href="/app" className={buttonClass("primary", "lg")}>
-            Buka demo <ArrowRight aria-hidden size={17} strokeWidth={2.5} />
+            Buka aplikasi <ArrowRight aria-hidden size={17} strokeWidth={2.5} />
           </Link>
           <a href="#cara-kerja" className={buttonClass("secondary", "lg")}>
             Lihat cara kerjanya
           </a>
         </div>
         <p className="mt-5 text-[13px] leading-5 text-muted">
-          Tanpa akun dan tanpa server. Postgres berjalan di browsermu dengan data contoh tiga usaha fiktif.
+          Tanpa akun dan tanpa server. Postgres berjalan langsung di browsermu dengan tiga usaha: toko, kafe, dan apotek.
         </p>
       </div>
       <AppSnapshot data={data} />
@@ -166,7 +162,7 @@ function AppSnapshot({ data }: { data: LandingData }) {
         </ol>
       </div>
       <figcaption className="mt-3 text-[12.5px] text-muted">
-        Dihitung dari data contoh {data.tenantName} saat halaman ini dibuat, bukan gambar rekaan.
+        Dihitung dari data {data.tenantName} saat halaman ini dibuat, bukan gambar rekaan.
       </figcaption>
     </figure>
   );
@@ -180,7 +176,7 @@ function StatStrip({ data }: { data: LandingData }) {
     [`${data.isolation.passed}/${data.isolation.total}`, "uji isolasi antar-usaha lulus"],
   ];
   return (
-    <section aria-label="Angka dari data contoh" className="border-y-[1.5px] border-ink bg-pine text-sheet">
+    <section aria-label="Angka dari data aplikasi" className="border-y-[1.5px] border-ink bg-pine text-sheet">
       <dl className={cx(WRAP, "grid grid-cols-4 divide-x-[1.5px] divide-sheet/15")}>
         {stats.map(([value, label]) => (
           <div key={label} className="flex items-center gap-4 px-6 py-7 first:pl-0">
@@ -285,7 +281,7 @@ function Features({ data }: { data: LandingData }) {
             </div>
             <pre className="whitespace-pre-wrap px-5 py-4 font-sans text-[13.5px] leading-[21px]">{data.order.message}</pre>
             <div className="border-t-[1.5px] border-ink/15 px-5 py-3 text-[12.5px] text-muted">
-              Nomor pemasok di demo fiktif. WhatsApp hanya membuka draf; pengguna yang menekan kirim.
+              WhatsApp hanya membuka draf; pengguna yang menekan kirim.
             </div>
           </div>
         </Feature>
@@ -455,7 +451,7 @@ function HowItWorks() {
             <dt className="font-display text-[20px] font-bold">Uji</dt>
             <dd className="mt-1 text-[15px] leading-6 text-muted">
               Vitest dan uji properti untuk buku besar, FEFO, dan prakiraan; uji basis data untuk isolasi, peran, dan determinisme
-              data contoh.
+              data awal.
             </dd>
           </div>
         </dl>
@@ -491,7 +487,7 @@ function Closing() {
         <div className="flex items-start gap-7">
           <ScriptaLogo size={76} />
           <div>
-            <p className="eyebrow">Proyek contoh oleh SCRIPTA Team</p>
+            <p className="eyebrow">Proyek SCRIPTA Team</p>
             <h2 className="mt-4 text-[34px] font-bold leading-10">Punya usaha atau ide aplikasi yang mirip?</h2>
             <p className="mt-3 max-w-[620px] text-[16px] leading-7 text-muted">
               Inventa dibuat untuk menunjukkan cara SCRIPTA Team merancang produk: riset, model data, desain, sampai aplikasi web dan
@@ -541,8 +537,7 @@ function TwoApps() {
             items={["Terima barang dari pesanan pemasok", "Catat barang masuk dan keluar dengan alasan", "Opname dengan kamera, tetap jalan tanpa sinyal"]}
           />
           <p className="rounded-md border-[1.5px] border-ink/15 bg-sheet px-4 py-3 text-[13.5px] leading-[21px] text-muted">
-            Di produk sungguhan keduanya menulis ke satu Postgres, jadi barang yang diterima di ponsel langsung tampil di web. Di demo
-            ini tiap perangkat memegang salinan data contoh sendiri.
+            Keduanya dirancang menulis ke satu Postgres, jadi barang yang diterima di ponsel langsung tampil di web.
           </p>
         </div>
 

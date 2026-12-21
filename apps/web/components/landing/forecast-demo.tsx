@@ -50,7 +50,7 @@ export function ForecastDemo({ demo, today }: { demo: LandingData["demo"]; today
           onClick={() => (setOnHand(demo.onHand), setLead(demo.leadTimeDays))}
           className="mt-6 text-[13px] font-bold text-teal underline-offset-2 hover:underline"
         >
-          Kembalikan ke angka data contoh
+          Kembalikan ke angka awal
         </button>
       </div>
 
@@ -84,7 +84,7 @@ export function ForecastDemo({ demo, today }: { demo: LandingData["demo"]; today
 
         <figure className="mt-auto pt-6">
           <figcaption className="flex justify-between text-[12px] text-muted">
-            <span>Penjualan 28 hari terakhir (data contoh)</span>
+            <span>Penjualan 28 hari terakhir</span>
             <span className="flex items-center gap-1.5">
               <span aria-hidden className="size-2.5 bg-teal" /> akhir pekan
             </span>

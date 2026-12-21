@@ -35,7 +35,7 @@ function Booting() {
     <View className="bg-background flex-1 items-center justify-center gap-5">
       <InventaMark size={56} />
       <ActivityIndicator color={color.primary} />
-      <Text variant="muted">Menyiapkan data contoh…</Text>
+      <Text variant="muted">Menyiapkan data…</Text>
     </View>
   );
 }
