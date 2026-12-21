@@ -2,15 +2,23 @@ import { daysBetween, formatDate, formatNumber, formatRupiah } from "@inventa/do
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ArrowDownToLine, ArrowUpFromLine, ChevronLeft } from "lucide-react-native";
 import { useMemo } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Button, Card, EmptyState, Eyebrow, PineHeader, Stamp, tap } from "@/components/ui";
+import { Pressable, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { tap } from "@/components/haptics";
+import { EmptyState, Group, Row, Section } from "@/components/kit";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Text } from "@/components/ui/text";
 import { stockCard } from "@/data/selectors";
 import { useStore } from "@/data/store";
-import { color, font, hairline, radius, type } from "@/theme";
+import { cn } from "@/lib/utils";
+import { color } from "@/theme";
 
 export default function ProductDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { view, rows, today, me } = useStore();
   const product = view.products.find((p) => p.id === id);
   const card = useMemo(() => (product ? stockCard(rows, product.id) : []), [rows, product]);
@@ -20,167 +28,153 @@ export default function ProductDetail() {
   );
   const back = () => (router.canGoBack() ? router.back() : router.replace("/produk"));
 
+  const backLink = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Kembali ke Produk"
+      hitSlop={8}
+      onPress={() => {
+        tap();
+        back();
+      }}
+      className="-ml-2 h-11 flex-row items-center self-start pr-2"
+    >
+      <ChevronLeft size={24} color={color.primary} strokeWidth={2.2} />
+      <Text className="font-body-medium text-primary text-[16px]">Produk</Text>
+    </Pressable>
+  );
+
   if (!product) {
     return (
-      <View style={{ flex: 1, backgroundColor: color.paper }}>
-        <PineHeader>
-          <BackLink onPress={back} />
-        </PineHeader>
+      <View className="bg-background flex-1 px-4" style={{ paddingTop: insets.top + 4 }}>
+        {backLink}
         <EmptyState title="Produk tidak ditemukan." body={`Produk ini tidak ada di ${me.tenantName}. Mungkin kamu baru berganti usaha.`} />
       </View>
     );
   }
 
   const f = product.forecast;
-  const stats: [string, string, boolean][] = [
-    ["Stok", `${formatNumber(product.onHand)} ${product.baseUnit}`, true],
-    ["Cukup untuk", f.daysLeft === null ? "Tidak bergerak" : `${formatNumber(Math.round(f.daysLeft * 10) / 10)} hari`, false],
-    ["Pesan paling lambat", f.reorderBy ? formatDate(f.reorderBy) : "–", false],
-    ["Nilai stok", formatRupiah(product.stockValue), false],
-  ];
   const late = f.reorderBy !== null && f.reorderBy <= today && product.onOrder === 0;
+  const stats: { label: string; value: string; tone?: string }[] = [
+    { label: "Stok", value: `${formatNumber(product.onHand)} ${product.baseUnit}` },
+    { label: "Cukup untuk", value: f.daysLeft === null ? "Tidak bergerak" : `${formatNumber(Math.round(f.daysLeft * 10) / 10)} hari` },
+    { label: "Pesan paling lambat", value: f.reorderBy ? formatDate(f.reorderBy) : "–", tone: late ? color.reorder : undefined },
+    { label: "Nilai stok", value: formatRupiah(product.stockValue) },
+  ];
 
   return (
-    <View style={{ flex: 1, backgroundColor: color.paper }}>
-      <PineHeader>
-        <BackLink onPress={back} />
-        <Text style={styles.sku}>
+    <ScrollView className="bg-background flex-1" contentContainerClassName="gap-7 px-4 pb-12" contentContainerStyle={{ paddingTop: insets.top + 4 }}>
+      <View>
+        {backLink}
+        <Text variant="code" className="mt-2">
           {product.sku} · {product.categoryName}
         </Text>
-        <Text style={styles.name} accessibilityRole="header">
+        <Text variant="largeTitle" className="mt-1" accessibilityRole="header">
           {product.name}
         </Text>
-      </PineHeader>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 18, paddingBottom: 48 }}>
-        <View style={styles.stats}>
-          {stats.map(([label, value, strong], i) => (
-            <View key={label} style={[styles.stat, i % 2 === 0 && styles.statLeft, i < 2 && styles.statTop, strong && { backgroundColor: color.ochreSoft }]}>
-              <Text style={type.label}>{label}</Text>
-              <Text style={[styles.statValue, label === "Pesan paling lambat" && late && { color: color.rust }]}>{value}</Text>
+      </View>
+
+      <View className="gap-3">
+        <Card className="flex-row flex-wrap">
+          {stats.map((s, i) => (
+            <View key={s.label} className={cn("w-1/2 gap-0.5 px-4 py-3.5", i % 2 === 0 && "border-border border-r", i < 2 && "border-border border-b")}>
+              <Text variant="small">{s.label}</Text>
+              <Text className="font-display text-[19px] leading-6" style={s.tone ? { color: s.tone } : undefined}>
+                {s.value}
+              </Text>
             </View>
           ))}
-        </View>
+        </Card>
         {product.onOrder > 0 ? (
-          <Text style={[type.bodySmall, { color: color.teal }]}>
+          <Text variant="small" className="text-primary px-1">
             {formatNumber(product.onOrder)} {product.baseUnit} sedang dalam pesanan ke {product.supplierName}.
           </Text>
         ) : null}
-
-        <View style={{ flexDirection: "row", gap: 10 }}>
+        <View className="flex-row gap-2.5">
           <Button
-            label="Stok masuk"
+            className="flex-1"
             icon={ArrowDownToLine}
-            style={{ flex: 1 }}
+            label="Stok masuk"
             onPress={() => router.push({ pathname: "/mutasi/[id]", params: { id: product.id, arah: "masuk" } })}
           />
           <Button
-            label="Stok keluar"
+            className="flex-1"
+            variant="outline"
             icon={ArrowUpFromLine}
-            variant="secondary"
-            style={{ flex: 1 }}
+            label="Stok keluar"
             onPress={() => router.push({ pathname: "/mutasi/[id]", params: { id: product.id, arah: "keluar" } })}
           />
         </View>
+      </View>
 
-        {product.trackExpiry ? (
-          <View style={{ gap: 8 }}>
-            <Text style={type.h3}>Batch di rak</Text>
-            <Text style={type.bodySmall}>Urut kedaluwarsa. Barang keluar selalu diambil dari batch paling atas.</Text>
-            <Card>
-              {batches.length === 0 ? (
-                <EmptyState title="Tidak ada batch." body="Stok produk ini sedang kosong." />
-              ) : (
-                batches.map((b, i) => {
-                  const d = daysBetween(today, b.expiresOn);
-                  const tone = d < 0 ? ["Lewat", color.rust, color.rustSoft] : d <= 7 ? [`${d} hari lagi`, color.ochre, color.ochreSoft] : null;
-                  return (
-                    <View key={b.batchId} style={[styles.batch, i > 0 && { borderTopWidth: 1, borderTopColor: color.lineSoft }]}>
-                      <View style={{ flex: 1, gap: 3 }}>
-                        <Text style={[type.mono, { color: color.ink, fontSize: 14 }]}>{b.batchNo}</Text>
-                        <Text style={type.bodySmall}>Kedaluwarsa {formatDate(b.expiresOn)}</Text>
-                      </View>
-                      {tone ? <Stamp label={tone[0]!} fg={tone[1]!} bg={tone[2]!} /> : null}
-                      <Text style={styles.batchQty}>
-                        {formatNumber(b.qty)} <Text style={styles.unit}>{product.baseUnit}</Text>
+      {product.trackExpiry ? (
+        <Section title="Batch di rak" aside="urut kedaluwarsa">
+          <Group>
+            {batches.length === 0 ? (
+              <EmptyState title="Tidak ada batch." body="Stok produk ini sedang kosong." />
+            ) : (
+              batches.map((b, i) => {
+                const d = daysBetween(today, b.expiresOn);
+                return (
+                  <Row key={b.batchId} first={i === 0}>
+                    <View className="flex-1 gap-0.5">
+                      <Text variant="code" className="text-foreground">
+                        {b.batchNo}
                       </Text>
+                      <Text variant="small">Kedaluwarsa {formatDate(b.expiresOn)}</Text>
                     </View>
-                  );
-                })
-              )}
-            </Card>
-          </View>
-        ) : null}
+                    {d < 0 ? <Badge variant="reorder" label="Lewat tanggal" /> : d <= 7 ? <Badge variant="expiry" label={`${d} hari lagi`} /> : null}
+                    <Text className="font-display min-w-[52px] text-right text-[17px]">
+                      {formatNumber(b.qty)} <Text variant="small">{product.baseUnit}</Text>
+                    </Text>
+                  </Row>
+                );
+              })
+            )}
+          </Group>
+          <Text variant="small" className="px-1">
+            Barang keluar selalu diambil dari batch paling atas.
+          </Text>
+        </Section>
+      ) : null}
 
-        <View style={{ gap: 8 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-            <Text style={type.h3}>Kartu stok</Text>
-            <Eyebrow tone={color.muted}>{card.length} mutasi terakhir</Eyebrow>
+      <Section title="Kartu stok" aside={`${card.length} mutasi terakhir`}>
+        <Group>
+          <View className="bg-secondary/60 border-border flex-row items-center gap-2 border-b px-4 py-2">
+            <Text variant="small" className="flex-1">
+              Mutasi
+            </Text>
+            <Text variant="small" className="w-16 text-right">
+              Jumlah
+            </Text>
+            <Text variant="small" className="w-16 text-right">
+              Saldo
+            </Text>
           </View>
-          <Text style={type.bodySmall}>Stok tidak pernah diketik langsung. Setiap baris adalah mutasi; saldo dihitung dari semuanya.</Text>
-          <Card>
-            <View style={styles.cardHead}>
-              <Text style={[type.label, { flex: 1 }]}>Mutasi</Text>
-              <Text style={[type.label, { width: 64, textAlign: "right" }]}>Jumlah</Text>
-              <Text style={[type.label, { width: 64, textAlign: "right" }]}>Saldo</Text>
-            </View>
-            {card.map((r, i) => (
-              <View key={r.id} style={[styles.cardRow, i > 0 && { borderTopWidth: 1, borderTopColor: color.lineSoft }, r.local && { backgroundColor: color.tealSoft }]}>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={type.body} numberOfLines={1}>
-                    {r.label}
-                  </Text>
-                  <Text style={[type.mono, { fontSize: 12 }]} numberOfLines={1}>
-                    {formatDate(r.date)}
-                    {r.local ? " · dari ponsel ini" : ""}
-                  </Text>
-                </View>
-                <Text style={[styles.delta, r.delta > 0 && { color: color.teal }]}>
-                  {r.delta > 0 ? "+" : ""}
-                  {formatNumber(r.delta)}
+          {card.map((r, i) => (
+            <View key={r.id} className={cn("flex-row items-center gap-2 px-4 py-2.5", r.local && "bg-accent")}>
+              {i > 0 ? <View className="bg-hairline absolute left-4 right-0 top-0 h-px" /> : null}
+              <View className="flex-1 gap-0.5">
+                <Text className="text-[15px] leading-5" numberOfLines={1}>
+                  {r.label}
                 </Text>
-                <Text style={styles.balance}>{formatNumber(r.balance)}</Text>
+                <Text variant="small" numberOfLines={1}>
+                  {formatDate(r.date)}
+                  {r.local ? " · dari ponsel ini" : ""}
+                </Text>
               </View>
-            ))}
-          </Card>
-        </View>
-      </ScrollView>
-    </View>
+              <Text className={cn("font-body-medium w-16 text-right text-[15px]", r.delta > 0 ? "text-primary" : "text-muted-foreground")}>
+                {r.delta > 0 ? "+" : ""}
+                {formatNumber(r.delta)}
+              </Text>
+              <Text className="font-display w-16 text-right text-[16px]">{formatNumber(r.balance)}</Text>
+            </View>
+          ))}
+        </Group>
+        <Text variant="small" className="px-1">
+          Stok tidak pernah diketik langsung. Setiap baris adalah mutasi; saldo dihitung dari semuanya.
+        </Text>
+      </Section>
+    </ScrollView>
   );
 }
-
-function BackLink({ onPress }: { onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Kembali"
-      onPress={() => {
-        tap();
-        onPress();
-      }}
-      hitSlop={8}
-      style={styles.back}
-    >
-      <ChevronLeft size={20} color={color.sheet} strokeWidth={2.5} />
-      <Text style={styles.backText}>Produk</Text>
-    </Pressable>
-  );
-}
-
-const styles = StyleSheet.create({
-  back: { flexDirection: "row", alignItems: "center", gap: 2, height: 40, alignSelf: "flex-start", marginLeft: -4 },
-  backText: { fontFamily: font.bodySemi, fontSize: 15, color: color.sheet },
-  sku: { fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 0.6, color: color.brass, marginTop: 4 },
-  name: { fontFamily: font.display, fontSize: 26, lineHeight: 30, color: color.sheet, marginTop: 4 },
-  stats: { flexDirection: "row", flexWrap: "wrap", backgroundColor: color.sheet, borderWidth: hairline, borderColor: color.ink, borderRadius: radius.md, overflow: "hidden" },
-  stat: { width: "50%", padding: 12, gap: 4 },
-  statLeft: { borderRightWidth: 1, borderRightColor: color.line },
-  statTop: { borderBottomWidth: 1, borderBottomColor: color.line },
-  statValue: { fontFamily: font.display, fontSize: 21, color: color.ink, fontVariant: ["tabular-nums"] },
-  batch: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
-  batchQty: { fontFamily: font.display, fontSize: 18, color: color.ink, minWidth: 56, textAlign: "right", fontVariant: ["tabular-nums"] },
-  unit: { fontFamily: font.body, fontSize: 13, color: color.muted },
-  cardHead: { flexDirection: "row", gap: 8, paddingHorizontal: 14, height: 38, alignItems: "center", backgroundColor: color.tealSoft, borderBottomWidth: hairline, borderBottomColor: color.ink },
-  cardRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10 },
-  delta: { width: 64, textAlign: "right", fontFamily: font.mono, fontSize: 14, color: color.ink, fontVariant: ["tabular-nums"] },
-  balance: { width: 64, textAlign: "right", fontFamily: font.display, fontSize: 17, color: color.ink, fontVariant: ["tabular-nums"] },
-});
