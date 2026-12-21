@@ -1,6 +1,6 @@
 # Showcase
 
-Tangkapan layar dari data contoh, tanggal demo dikunci ke Sen, 21 Des 2026, jadi angkanya selalu sama.
+Tangkapan layar aplikasi web dan mobile Inventa.
 
 | Berkas | Layar |
 |---|---|

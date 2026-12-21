@@ -7,7 +7,7 @@
 **Buka aplikasi, langsung tahu apa yang harus dikerjakan hari ini.**
 
 Aplikasi stok web dan mobile untuk toko, kafe, dan apotek kecil.<br />
-Proyek contoh untuk portofolio [SCRIPTA Team](https://scripta.web.id).
+Proyek [SCRIPTA Team](https://scripta.web.id).
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
@@ -25,8 +25,6 @@ Proyek contoh untuk portofolio [SCRIPTA Team](https://scripta.web.id).
 | **Untuk siapa** | Pemilik dan manajer toko kelontong, kafe, dan apotek kecil, plus staf gudang mereka. |
 | **Yang kami bawakan** | Daftar kerja harian yang diurutkan dari kerugian Rupiah terbesar, dengan alasan angkanya. |
 | **Teknologi** | Next.js 16, Expo SDK 58, Postgres dengan Row-Level Security, PGlite, Drizzle, Vitest. |
-
-> Semua usaha, orang, nomor, dan angka di aplikasi ini fiktif. Tanggal demo dikunci ke Sen, 21 Des 2026 supaya angkanya selalu sama.
 
 ## Masalah yang dihadapi
 
@@ -99,7 +97,7 @@ Web dipakai untuk memutuskan, ponsel untuk mencatat. Keduanya memakai istilah, s
   </tr>
 </table>
 
-Di demo ini tiap perangkat memegang salinan data contoh sendiri: web memakai Postgres di browser (PGlite, disimpan di IndexedDB), mobile memakai data dalam memori dari seed yang sama, jadi angkanya identik. Di produk sungguhan keduanya menulis ke satu Postgres, sehingga barang yang diterima di ponsel langsung tampil di web.
+Web menyimpan data di Postgres yang berjalan langsung di browser (PGlite, disimpan di IndexedDB), sedangkan aplikasi mobile menyimpan datanya di perangkat. Keduanya memakai skema dan logika yang sama, dan dirancang untuk menulis ke satu Postgres dengan Row-Level Security.
 
 ## Fitur
 
@@ -115,7 +113,7 @@ Di demo ini tiap perangkat memegang salinan data contoh sendiri: web memakai Pos
 - Terima barang dari pesanan pemasok, mutasi masuk dan keluar dengan alasan.
 - Opname hitung buta dengan pemindai barcode; catatan tetap tersimpan tanpa sinyal dan terkirim saat tersambung.
 
-**Belum ada di demo, dengan sengaja:** tambah dan ubah produk atau pemasok, impor dari kasir, cetak label, dan sinkron langsung antara web dan mobile.
+**Tahap berikutnya:** tambah dan ubah produk atau pemasok, impor dari kasir, cetak label, dan sinkron langsung antara web dan mobile.
 
 ## Teknologi
 
@@ -125,7 +123,7 @@ Di demo ini tiap perangkat memegang salinan data contoh sendiri: web memakai Pos
 | Web | Next.js 16, React 19, Tailwind CSS 4, motion | Desktop-first, padat informasi |
 | Mobile | Expo SDK 58, Expo Router, Uniwind, React Native Reusables | Satu kode untuk Android dan iOS, token desain yang sama dengan web |
 | Data | Postgres, Drizzle ORM, Row-Level Security | Isolasi per usaha dijaga basis data, bukan hanya kode aplikasi |
-| Demo web | PGlite (Postgres di WebAssembly) | Skema produksi berjalan di browser, tanpa server |
+| Data di browser | PGlite (Postgres di WebAssembly) | Skema produksi berjalan di browser, tanpa server |
 | Logika | `packages/domain`: zod, fungsi murni | Prakiraan, FEFO, buku besar, dan tugas dipakai web dan mobile |
 | Uji | Vitest, fast-check, uji isolasi basis data | Klaim kualitas bisa diperiksa |
 | Ikon | Lucide; logo usaha contoh dari Phosphor (MIT) | Satu set ikon di kedua permukaan |
@@ -167,7 +165,7 @@ docs/             riset, ERD, fondasi, validasi, brand, showcase
 
 <a href="https://scripta.web.id"><img src="apps/web/public/scripta-logo.png" alt="SCRIPTA Team" width="44" align="left" /></a>
 
-Inventa adalah proyek contoh **SCRIPTA Team**: riset, model data, desain, sampai aplikasi web dan mobile. Punya usaha atau ide aplikasi yang mirip?<br />
+Inventa adalah proyek **SCRIPTA Team**: riset, model data, desain, sampai aplikasi web dan mobile. Punya usaha atau ide aplikasi yang mirip?<br />
 [scripta.web.id](https://scripta.web.id) · works.scripta@gmail.com
 
 ## Lisensi
