@@ -15,7 +15,9 @@ let instance: Promise<Inventa> | null = null;
 
 function openDatabase(): Promise<Inventa> {
   instance ??= (async () => {
-    const db = await createDatabase({ dataDir: DATA_DIR, relaxedDurability: true });
+    // Relaxed durability flushes to IndexedDB in the background, and on a
+    // fresh browser that flush raced the first seed and rejected (ENOENT).
+    const db = await createDatabase({ dataDir: DATA_DIR });
     const seeded = await db.admin.execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM tenants`);
     if ((seeded.rows[0]?.n ?? 0) === 0) await seed(db);
     return db;
@@ -25,8 +27,7 @@ function openDatabase(): Promise<Inventa> {
 
 export async function resetDemoData() {
   const db = await openDatabase();
-  // Relaxed durability flushes in the background; finish it before closing
-  // or the flush fails against a deleted store.
+  // Finish any pending flush before closing, or it fails against a deleted store.
   await db.client.syncToFs();
   await db.client.close();
   instance = null;
