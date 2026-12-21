@@ -12,7 +12,7 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], var
 
 export const metadata: Metadata = {
   title: { default: "Inventa · Stok rapi, keputusan jelas", template: "%s · Inventa" },
-  description: "Aplikasi stok yang memberi tahu apa yang harus dikerjakan hari ini. Proyek contoh oleh SCRIPTA Team.",
+  description: "Aplikasi stok yang memberi tahu apa yang harus dikerjakan hari ini. Proyek SCRIPTA Team.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

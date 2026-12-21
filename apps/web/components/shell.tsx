@@ -126,9 +126,8 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
           <span className="text-faint">/</span>
           <span className="font-bold">{current?.label ?? ""}</span>
           <span className="ml-auto flex items-center gap-2 text-muted">
-            <span className="label-mono">Tanggal demo</span>
+            <span className="label-mono">Tanggal</span>
             <span className="font-mono text-[12px] text-ink">{formatDate(DEMO_TODAY, { weekday: true })}</span>
-            <span className="hidden text-faint xl:inline">· dikunci agar data contoh selalu sama</span>
           </span>
         </div>
       </div>
@@ -141,7 +140,7 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
         <div className="mx-auto flex h-14 max-w-[1520px] items-center gap-3 px-8 text-[12.5px] text-muted">
           <ScriptaLogo size={24} />
           <span>
-            Proyek contoh oleh <strong className="text-ink">SCRIPTA Team</strong>. Semua usaha, orang, dan nomor di sini fiktif.
+            Proyek <strong className="text-ink">SCRIPTA Team</strong>.
           </span>
           <a href="https://scripta.web.id" target="_blank" rel="noopener noreferrer" className="ml-auto underline underline-offset-2 hover:text-ink">
             scripta.web.id
@@ -218,7 +217,7 @@ function TenantMenu({ current }: { current: TenantSummary }) {
 
           <div className="border-t-[1.5px] border-ink/15 px-4 py-3">
             <label htmlFor="demo-user" className="label-mono">
-              Masuk sebagai (demo)
+              Masuk sebagai
             </label>
             <select
               id="demo-user"
@@ -247,7 +246,7 @@ function TenantMenu({ current }: { current: TenantSummary }) {
             onClick={() => void resetDemoData()}
             className="flex w-full items-center gap-2 border-t-[1.5px] border-ink/15 bg-paper px-4 py-2.5 text-left text-[13px] font-bold text-rust hover:bg-rust-soft"
           >
-            <RotateCcw aria-hidden size={14} strokeWidth={2.5} /> Kembalikan data demo ke awal
+            <RotateCcw aria-hidden size={14} strokeWidth={2.5} /> Kembalikan data ke awal
           </button>
         </div>
       ) : null}

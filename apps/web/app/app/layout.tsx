@@ -10,7 +10,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       failure={(error, retry) => (
         <div className="mx-auto max-w-xl px-6 py-24" role="alert">
           <p className="eyebrow">Gagal memulai</p>
-          <h1 className="mt-4 text-[36px] font-bold leading-10">Basis data demo tidak bisa dibuka.</h1>
+          <h1 className="mt-4 text-[36px] font-bold leading-10">Basis data tidak bisa dibuka.</h1>
           <p className="mt-3 text-[15px] leading-6 text-muted">
             Inventa menjalankan Postgres langsung di browser. Biasanya ini terjadi di mode penyamaran atau bila penyimpanan browser
             penuh. Coba lagi, atau buka di jendela biasa.

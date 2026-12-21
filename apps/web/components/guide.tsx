@@ -119,14 +119,14 @@ export function GuideScreen() {
               Barang yang diterima staf di ponsel langsung menambah stok dan menghapus tugas Pesan ulang di web pemilik.
             </p>
             <div className="rounded-md border-[1.5px] border-ochre/40 bg-ochre-soft px-4 py-3 text-[14.5px] leading-6 text-ink">
-              <strong>Di demo ini keduanya belum tersambung.</strong> Web menyimpan data contoh di Postgres yang berjalan di browser (PGlite), mobile di
-              memori ponsel. Keduanya mulai dari data contoh yang sama, jadi angkanya cocok, tetapi perubahan di satu perangkat tidak muncul di perangkat
+              <strong>Saat ini keduanya belum tersambung langsung.</strong> Web menyimpan data di Postgres yang berjalan di browser (PGlite), mobile di
+              perangkat. Keduanya memakai data awal yang sama, jadi angkanya cocok, tetapi perubahan di satu perangkat belum muncul di perangkat
               lain.
             </div>
           </div>
         </Section>
 
-        <Section n="04" title="Belum ada di demo">
+        <Section n="04" title="Tahap berikutnya">
           <ul className="grid grid-cols-2 gap-x-8 gap-y-2 text-[15px] leading-6 text-muted">
             {["Menambah atau mengubah data produk dan pemasok", "Impor penjualan dari aplikasi kasir", "Mencetak label barcode", "Sinkron langsung antara web dan ponsel"].map((item) => (
               <li key={item} className="flex gap-2.5">
@@ -135,7 +135,6 @@ export function GuideScreen() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[14px] text-muted">Produk dan penjualan berasal dari data contoh yang dibuat ulang setiap kali demo direset.</p>
         </Section>
       </article>
 
@@ -166,9 +165,6 @@ export function GuideScreen() {
             ))}
           </dl>
         </div>
-        <p className="px-1 text-[13px] leading-5 text-muted">
-          Semua usaha, orang, dan angka di sini fiktif. Tanggal demo dikunci di 21 Des 2026 agar angka selalu sama.
-        </p>
       </aside>
     </div>
   );

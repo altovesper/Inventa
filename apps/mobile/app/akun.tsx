@@ -15,7 +15,7 @@ export default function Account() {
 
   return (
     <View className="bg-background flex-1">
-      <SheetHeader kicker="Akun demo" title="Ganti usaha atau pengguna" onClose={close} />
+      <SheetHeader kicker="Akun" title="Ganti usaha atau pengguna" onClose={close} />
       <ScrollView contentContainerClassName="gap-7 p-4 pb-10">
         {tenants.map((tenantId) => {
           const people = memberships.filter((m) => m.tenantId === tenantId);
@@ -76,7 +76,7 @@ export default function Account() {
               />
             </Row>
           </Group>
-          <Button variant="outline" icon={RotateCcw} label="Kembalikan data demo ke awal" onPress={resetDemo} />
+          <Button variant="outline" icon={RotateCcw} label="Kembalikan data ke awal" onPress={resetDemo} />
         </Section>
 
         <View className="border-border gap-1.5 border-t pt-4">
@@ -85,8 +85,7 @@ export default function Account() {
             <Text className="font-display text-[16px]">Inventa</Text>
           </View>
           <Text variant="small">
-            Inventa adalah proyek contoh oleh <Text className="font-body-semibold text-foreground text-[13px]">SCRIPTA Team</Text>. Usaha, orang, dan nomor di
-            sini fiktif. Tanggal demo dikunci di 21 Des 2026.
+            Inventa adalah proyek <Text className="font-body-semibold text-foreground text-[13px]">SCRIPTA Team</Text>.
           </Text>
           <Text accessibilityRole="link" className="font-body-semibold text-primary text-[14px] underline" onPress={() => Linking.openURL("https://scripta.web.id")}>
             scripta.web.id

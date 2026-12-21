@@ -164,9 +164,6 @@ export default function Home() {
           ) : null}
         </Section>
 
-        <Text variant="small" className="px-1">
-          Data contoh {me.tenantName}. Tanggal demo dikunci di {formatDate(today)} agar angka selalu sama.
-        </Text>
       </View>
     </ScrollView>
   );
