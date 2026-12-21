@@ -130,7 +130,7 @@ export default function TaskScreen() {
 
   return (
     <View className="bg-background flex-1">
-      <SheetHeader kicker={`${kind.label} · ${product.sku}`} tone={task.kind} title={task.title} onClose={close} />
+      <SheetHeader kicker={product.sku} tone={task.kind} title={task.title} onClose={close} />
       <ScrollView contentContainerClassName="gap-7 p-4 pb-8">
         <Card>
           <View className="px-4 pb-4 pt-4">
@@ -184,8 +184,8 @@ export default function TaskScreen() {
           <Group>
             {task.why.map((w, i) => (
               <Row key={i} first={i === 0} inset={52} className="items-start">
-                <View className="bg-secondary mt-px h-6 w-6 items-center justify-center rounded-full">
-                  <Text className="font-body-semibold text-muted-foreground text-[12px] leading-4">{i + 1}</Text>
+                <View className="border-ink/70 mt-px h-[22px] w-[22px] items-center justify-center rounded-[3px] border">
+                  <Text className="font-mono-medium text-[11px] leading-4">{i + 1}</Text>
                 </View>
                 <Text className="flex-1 text-[15px] leading-[22px]">{w}</Text>
               </Row>

@@ -11,6 +11,7 @@ export interface Membership {
   tenantId: string;
   tenantName: string;
   accentColor: string;
+  businessType: "grocery" | "cafe" | "pharmacy";
   userId: string;
   userName: string;
   role: Role;
@@ -69,6 +70,7 @@ function allMemberships(rows: SeedRows): Membership[] {
       tenantId: m.tenantId,
       tenantName: tenants.get(m.tenantId)!.name,
       accentColor: tenants.get(m.tenantId)!.accentColor ?? "#0E6B61",
+      businessType: tenants.get(m.tenantId)!.businessType as Membership["businessType"],
       userId: m.userId,
       userName: users.get(m.userId)!.name,
       role: m.role as Role,

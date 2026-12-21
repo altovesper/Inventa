@@ -1,11 +1,10 @@
-import { type DailyTask, type TaskKind, formatDate, formatRupiah } from "@inventa/domain";
+import { type DailyTask, type TaskKind, formatDate, formatRupiah, formatRupiahShort, taskDueLabel } from "@inventa/domain";
 import { useRouter } from "expo-router";
-import { CalendarClock, ChevronDown, ClipboardCheck, ShoppingCart, Truck } from "lucide-react-native";
+import { ChevronDown, Clock3, Truck } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { tap } from "@/components/haptics";
-import { EmptyState, Group, IconTile, Row, ScreenHeader, Section, SyncStatus, TenantMark } from "@/components/kit";
-import { Badge } from "@/components/ui/badge";
+import { EmptyState, Group, RankBox, Row, ScreenHeader, Section, Stamp, TenantMark } from "@/components/kit";
 import { Card } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { arrivalLabel, openOrders } from "@/data/selectors";
@@ -14,7 +13,6 @@ import { cn } from "@/lib/utils";
 import { KIND, ROLE_LABEL, color } from "@/theme";
 
 const KINDS = ["reorder", "expiry", "recount"] as const;
-const KIND_ICON = { reorder: ShoppingCart, expiry: CalendarClock, recount: ClipboardCheck } as const;
 
 export default function Home() {
   const { view, rows, me, today } = useStore();
@@ -38,9 +36,9 @@ export default function Home() {
                 tap();
                 router.push("/akun");
               }}
-              className="active:bg-secondary -ml-1.5 flex-1 flex-row items-center gap-2.5 rounded-xl p-1.5"
+              className="active:bg-secondary -ml-1.5 flex-1 flex-row items-center gap-2.5 rounded-lg p-1.5"
             >
-              <TenantMark name={me.tenantName} accent={me.accentColor} />
+              <TenantMark type={me.businessType} accent={me.accentColor} />
               <View className="flex-1">
                 <View className="flex-row items-center gap-1">
                   <Text className="font-body-semibold shrink text-[15px] leading-5" numberOfLines={1}>
@@ -53,7 +51,6 @@ export default function Home() {
                 </Text>
               </View>
             </Pressable>
-            <SyncStatus />
           </>
         }
       >
@@ -67,7 +64,7 @@ export default function Home() {
           <View className="px-4 pb-3 pt-4">
             <Text variant="small">Dipertaruhkan bila tidak diurus hari ini</Text>
             <Text className="font-display mt-1 text-[34px] leading-[40px] tracking-tight">{formatRupiah(total)}</Text>
-            <View className="mt-3 h-2 flex-row gap-0.5 overflow-hidden rounded-full" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <View className="mt-3 h-2 flex-row gap-0.5 overflow-hidden rounded-[1px]" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
               {total > 0 ? (
                 KINDS.map((k) => {
                   const v = impactOf(k);
@@ -95,14 +92,28 @@ export default function Home() {
                   }}
                   className={cn("min-h-11 flex-row items-center gap-2.5 rounded-lg px-2.5", on ? "bg-secondary" : "active:bg-secondary", count === 0 && "opacity-40")}
                 >
-                  <View className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: KIND[kind].fg }} />
+                  <View className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: KIND[kind].fg }} />
                   <Text className="text-[15px]">{KIND[kind].label}</Text>
-                  <Text variant="small">{count}</Text>
+                  <Text variant="code" className="text-muted-foreground text-[12px]">
+                    ×{count}
+                  </Text>
                   <View className="flex-1" />
                   <Text className="font-body-medium text-[15px]">{formatRupiah(impactOf(kind))}</Text>
                 </Pressable>
               );
             })}
+          </View>
+          <View className="border-border flex-row border-t">
+            {[
+              { label: "Nilai stok", value: formatRupiahShort(view.stockValue) },
+              { label: "Dalam jalan", value: `${view.products.filter((p) => p.onOrder > 0).length} produk` },
+              { label: "Produk", value: String(view.products.length) },
+            ].map((stat, i) => (
+              <View key={stat.label} className={cn("flex-1 gap-0.5 px-4 py-3", i > 0 && "border-border border-l")}>
+                <Text variant="small">{stat.label}</Text>
+                <Text className="font-body-semibold text-[15px] leading-5">{stat.value}</Text>
+              </View>
+            ))}
           </View>
         </Card>
 
@@ -116,22 +127,20 @@ export default function Home() {
                   <Row
                     key={o.id}
                     first={i === 0}
-                    inset={64}
                     accessibilityLabel={`${items} dari ${o.supplierName}, ${arrival.text}. Terima barang`}
                     onPress={() => router.push({ pathname: "/pesanan/[id]", params: { id: o.id } })}
                   >
-                    <IconTile icon={Truck} />
                     <View className="flex-1 gap-0.5">
+                      <View className="flex-row items-center gap-1.5">
+                        <Truck size={14} color={arrival.late ? color.reorder : color.primary} strokeWidth={2.4} />
+                        <Text className={cn("font-body-semibold text-[13px] leading-[18px]", arrival.late ? "text-reorder" : "text-primary")}>{arrival.text}</Text>
+                      </View>
                       <Text variant="strong" numberOfLines={1}>
                         {items}
                       </Text>
                       <Text variant="small" numberOfLines={1}>
-                        {o.supplierName}
+                        {o.supplierName} · <Text variant="code" className="text-muted-foreground text-[12px]">{o.number}</Text>
                       </Text>
-                      <View className="mt-1.5 flex-row items-center gap-2">
-                        <Badge variant={arrival.late ? "reorder" : "ok"} label={arrival.text} />
-                        <Text variant="code">{o.number}</Text>
-                      </View>
                     </View>
                   </Row>
                 );
@@ -165,18 +174,29 @@ export default function Home() {
 
 function TaskRow({ task, rank, first }: { task: DailyTask; rank: number; first: boolean }) {
   const router = useRouter();
+  const { today } = useStore();
   const kind = KIND[task.kind];
+  const due = taskDueLabel(task, today);
   const [amount, ...rest] = task.impactLabel.split(" ");
   return (
     <Row
       first={first}
-      inset={64}
-      className="py-3.5"
-      accessibilityLabel={`${rank}. ${kind.label}: ${task.title}. ${task.impactLabel}`}
+      inset={60}
+      className="items-start py-3.5"
+      accessibilityLabel={`${rank}. ${kind.label}, ${due.text}: ${task.title}. ${task.impactLabel}`}
       onPress={() => router.push({ pathname: "/tugas/[key]", params: { key: task.key } })}
     >
-      <IconTile icon={KIND_ICON[task.kind]} fg={kind.fg} bg={kind.bg} />
+      <View className="pt-0.5">
+        <RankBox n={rank} />
+      </View>
       <View className="flex-1 gap-1">
+        <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
+          <Stamp tone={task.kind} />
+          <View className="flex-row items-center gap-1">
+            {due.late ? <Clock3 size={13} color={color.reorder} strokeWidth={2.5} /> : null}
+            <Text className={cn("text-[13px] leading-[18px]", due.late ? "font-body-semibold text-reorder" : "text-muted-foreground")}>{due.text}</Text>
+          </View>
+        </View>
         <Text variant="strong" className="leading-[22px]">
           {task.title}
         </Text>

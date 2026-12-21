@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 // transition on web.
 function Progress({ className, value, indicatorClassName, ...props }: React.ComponentProps<typeof ProgressPrimitive.Root> & { indicatorClassName?: string }) {
   return (
-    <ProgressPrimitive.Root className={cn("bg-secondary relative h-1.5 w-full overflow-hidden rounded-full", className)} {...props}>
+    <ProgressPrimitive.Root className={cn("bg-secondary relative h-1.5 w-full overflow-hidden rounded-[1px]", className)} {...props}>
       <Indicator value={value} className={indicatorClassName} />
     </ProgressPrimitive.Root>
   );

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  type DailyTask,
   type Forecast,
   type TaskInput,
   type TaskProduct,
@@ -10,6 +11,7 @@ import {
   whatsappLink,
   whatsappMessage,
   type ReorderTask,
+  taskDueLabel,
 } from "../src";
 
 const today = "2026-12-20";
@@ -232,5 +234,15 @@ describe("purchase orders", () => {
 
   it("rejects a phone number that cannot be real", () => {
     expect(() => whatsappLink("0812", "x")).toThrow(RangeError);
+  });
+});
+
+describe("taskDueLabel", () => {
+  const base = { key: "k", productId: "p", title: "t", detail: "d", impact: 1, impactLabel: "Rp1" };
+  it("words overdue reorders as late", () => {
+    expect(taskDueLabel({ ...base, kind: "reorder", dueOn: "2026-12-15" } as DailyTask, "2026-12-21")).toEqual({ text: "Terlambat 6 hari", late: true });
+  });
+  it("counts days left before an expiry", () => {
+    expect(taskDueLabel({ ...base, kind: "expiry", dueOn: "2026-12-24", expired: false } as DailyTask, "2026-12-21")).toEqual({ text: "3 hari lagi", late: false });
   });
 });

@@ -263,3 +263,21 @@ export function summarize(tasks: readonly DailyTask[]): TaskSummary {
   for (const t of tasks) byKind[t.kind]++;
   return { count: tasks.length, totalImpact: tasks.reduce((s, t) => s + t.impact, 0), byKind };
 }
+
+/**
+ * Short due line for a task, shared by web and mobile so both say the same
+ * words. `late` marks the ones to show in the alert color.
+ */
+export function taskDueLabel(task: DailyTask, today: IsoDate): { text: string; late: boolean } {
+  const days = daysBetween(today, task.dueOn);
+  if (task.kind === "reorder") {
+    if (days < 0) return { text: `Terlambat ${-days} hari`, late: true };
+    return { text: "Pesan hari ini", late: true };
+  }
+  if (task.kind === "expiry") {
+    if (task.expired) return { text: "Sudah lewat tanggal", late: true };
+    if (days <= 0) return { text: "Kedaluwarsa hari ini", late: true };
+    return { text: `${days} hari lagi`, late: false };
+  }
+  return { text: "Hitung hari ini", late: false };
+}

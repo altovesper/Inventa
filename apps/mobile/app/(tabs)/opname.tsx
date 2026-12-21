@@ -5,8 +5,7 @@ import { CircleCheck, Minus, Plus, ScanLine, Send } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, TextInput, View } from "react-native";
 import { success, tap } from "@/components/haptics";
-import { Notice, ScreenHeader, SyncStatus } from "@/components/kit";
-import { Badge } from "@/components/ui/badge";
+import { Notice, ScreenHeader, Stamp } from "@/components/kit";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Text } from "@/components/ui/text";
@@ -58,7 +57,7 @@ export default function Stocktake() {
         contentContainerStyle={{ paddingBottom: counted > 0 ? 150 : 32 }}
         ListHeaderComponent={
           <>
-            <ScreenHeader title="Opname" right={<SyncStatus />}>
+            <ScreenHeader title="Opname">
               <Text variant="muted" className="mt-0.5">
                 Hitung buta: angka sistem disembunyikan supaya hitungan jujur. Tetap tersimpan walau tanpa sinyal.
               </Text>
@@ -74,7 +73,7 @@ export default function Stocktake() {
                   </Text>
                 </Notice>
               ) : null}
-              <View className="bg-card border-border gap-2.5 rounded-xl border px-4 py-3.5">
+              <View className="bg-card border-border gap-2.5 rounded-lg border px-4 py-3.5">
                 <View className="flex-row items-baseline justify-between">
                   <Text variant="strong">
                     {counted} dari {products.length} produk dihitung
@@ -156,14 +155,14 @@ function CountRow({
     <View
       className={cn(
         "bg-card border-border min-h-[72px] flex-row items-center gap-3 border-x px-4 py-3",
-        first && "rounded-t-xl border-t",
-        last && "rounded-b-xl border-b",
+        first && "rounded-t-lg border-t",
+        last && "rounded-b-lg border-b",
         focused && "bg-recount-soft",
       )}
     >
       {!first ? <View className="bg-hairline absolute left-4 right-0 top-0 h-px" /> : null}
       <View className="flex-1 gap-1">
-        {flagged ? <Badge variant="recount" label="Selisih berulang" /> : null}
+        {flagged ? <Stamp tone="recount" label="Selisih berulang" /> : null}
         <View className="flex-row items-center gap-1.5">
           {done ? <CircleCheck size={16} color={color.primary} strokeWidth={2.4} /> : null}
           <Text variant="strong" numberOfLines={2} className="shrink">
@@ -180,7 +179,7 @@ function CountRow({
           accessibilityLabel={`Kurangi hitungan ${product.name}`}
           onPress={() => step(-1)}
           disabled={!value}
-          className={cn("bg-secondary active:bg-input h-11 w-11 items-center justify-center rounded-lg", !value && "opacity-40")}
+          className={cn("bg-secondary active:bg-input h-11 w-11 items-center justify-center rounded-md", !value && "opacity-40")}
         >
           <Minus size={19} color={color.ink} strokeWidth={2.4} />
         </Pressable>
@@ -194,14 +193,14 @@ function CountRow({
           keyboardType="decimal-pad"
           selectTextOnFocus
           accessibilityLabel={`Jumlah dihitung ${product.name}`}
-          className={cn("font-display text-foreground h-11 w-14 rounded-lg border text-center text-xl web:outline-none", done ? "border-primary/40 bg-accent" : "border-input bg-card")}
+          className={cn("font-display text-foreground h-11 w-14 rounded-md border text-center text-xl web:outline-none", done ? "border-primary/40 bg-accent" : "border-input bg-card")}
           style={{ padding: 0 }}
         />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Tambah hitungan ${product.name}`}
           onPress={() => step(1)}
-          className="bg-primary active:bg-[#0B564E] h-11 w-11 items-center justify-center rounded-lg"
+          className="bg-primary active:bg-[#0B564E] h-11 w-11 items-center justify-center rounded-md"
         >
           <Plus size={19} color={color.white} strokeWidth={2.4} />
         </Pressable>

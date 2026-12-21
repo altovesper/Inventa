@@ -7,7 +7,7 @@ import {
   type ReorderTask,
   type TaskKind,
   addDays,
-  daysBetween,
+  taskDueLabel,
   draftsFromTasks,
   formatDate,
   formatNumber,
@@ -185,7 +185,7 @@ export function TodayScreen() {
                 <button
                   type="button"
                   onClick={() => setFilter("all")}
-                  className="ml-auto flex h-7 items-center gap-1.5 rounded-full border-[1.5px] border-ink bg-sheet pl-3 pr-2 text-[12px] font-bold hover:bg-teal-soft"
+                  className="ml-auto flex h-7 items-center gap-1.5 rounded-xs border-[1.5px] border-ink bg-sheet pl-2.5 pr-2 text-[12px] font-bold hover:bg-teal-soft"
                 >
                   {KIND[filter].label}
                   <X aria-hidden size={13} strokeWidth={2.75} />
@@ -311,19 +311,6 @@ function RecapStat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function dueLabel(task: DailyTask, today: string): { text: string; late: boolean } {
-  const days = daysBetween(today, task.dueOn);
-  if (task.kind === "reorder") {
-    if (days < 0) return { text: `Terlambat ${-days} hari`, late: true };
-    return { text: "Pesan hari ini", late: true };
-  }
-  if (task.kind === "expiry") {
-    if (task.expired) return { text: "Sudah lewat tanggal", late: true };
-    if (days <= 0) return { text: "Kedaluwarsa hari ini", late: true };
-    return { text: `${days} hari lagi`, late: false };
-  }
-  return { text: "Hitung hari ini", late: false };
-}
 
 function TaskRow({
   task,
@@ -339,7 +326,7 @@ function TaskRow({
   onSelect: () => void;
 }) {
   const kind = KIND[task.kind];
-  const due = dueLabel(task, today);
+  const due = taskDueLabel(task, today);
   const [amount, ...rest] = task.impactLabel.split(" ");
   return (
     <motion.li
@@ -569,7 +556,7 @@ function TaskPanel({
         <ol className="mt-3 space-y-3">
           {task.why.map((line, i) => (
             <li key={i} className="grid grid-cols-[26px_1fr] gap-1 text-[13.5px] leading-[21px]">
-              <span className="flex size-[20px] items-center justify-center rounded-full border-[1.5px] border-ink font-mono text-[10.5px] tabular">
+              <span className="flex size-[20px] items-center justify-center rounded-[3px] border-[1.5px] border-ink font-mono text-[10.5px] tabular">
                 {i + 1}
               </span>
               <span>{line}</span>
@@ -816,9 +803,7 @@ function ToastView({ toast, onDone }: { toast: Toast | null; onDone: () => void 
             transition={{ duration: 0.18 }}
             className="pointer-events-auto flex items-center gap-3 rounded-md border-[1.5px] border-ink bg-ink py-2 pl-3 pr-2 text-[13.5px] text-sheet shadow-[var(--shadow-teal-lg)]"
           >
-            <span className="flex size-6 items-center justify-center rounded-full bg-brass text-ink">
-              <Check aria-hidden size={14} strokeWidth={3} />
-            </span>
+            <Check aria-hidden size={16} strokeWidth={2.75} className="shrink-0 text-brass" />
             <span>{toast.message}</span>
             {toast.undo ? (
               <button
