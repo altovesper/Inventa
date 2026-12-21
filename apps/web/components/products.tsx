@@ -228,7 +228,7 @@ export function ProductsScreen() {
             <span className="text-[13.5px]">
               <strong>Nilai stok</strong> <span className="text-muted">dari {rows.length} produk yang tampil, dihitung dengan harga modal rata-rata</span>
             </span>
-            <span className="tally font-display text-[22px] font-bold tabular">{formatRupiah(shownValue)}</span>
+            <span className="font-display text-[22px] font-bold tabular">{formatRupiah(shownValue)}</span>
           </div>
         ) : null}
       </div>
