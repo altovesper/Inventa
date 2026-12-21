@@ -1,47 +1,147 @@
+<div align="center">
+
+<img src="docs/brand/inventa-app-icon.png" alt="Logo Inventa" width="88" />
+
 # Inventa
 
-Buka aplikasi, langsung tahu apa yang harus dikerjakan hari ini.
+**Buka aplikasi, langsung tahu apa yang harus dikerjakan hari ini.**
 
-Inventa adalah aplikasi stok untuk toko, kafe, dan apotek kecil. Ia tidak hanya menampilkan angka stok, tetapi membacanya: barang mana yang harus dipesan, batch mana yang harus ditarik sebelum kedaluwarsa, dan rak mana yang perlu dihitung ulang, diurutkan dari kerugian Rupiah terbesar.
+Aplikasi stok web dan mobile untuk toko, kafe, dan apotek kecil.<br />
+Proyek contoh untuk portofolio [SCRIPTA Team](https://scripta.web.id).
 
-> Proyek contoh oleh [SCRIPTA Team](https://scripta.web.id). Semua usaha, orang, produk, dan angka adalah fiktif.
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Postgres](https://img.shields.io/badge/Postgres-RLS-336791?logo=postgresql&logoColor=white)
+![Lisensi](https://img.shields.io/badge/lisensi-MIT-0e6b61)
 
-![Hari ini di aplikasi web](docs/showcase/web-hari-ini.png)
+</div>
+
+![Inventa di web dan di ponsel](docs/readme/hero.jpg)
+
+| | |
+|---|---|
+| **Masalah** | Pemilik usaha kecil punya angka stok, tapi masih harus menebak sendiri apa yang perlu dibeli, ditarik, atau dihitung ulang. |
+| **Untuk siapa** | Pemilik dan manajer toko kelontong, kafe, dan apotek kecil, plus staf gudang mereka. |
+| **Yang kami bawakan** | Daftar kerja harian yang diurutkan dari kerugian Rupiah terbesar, dengan alasan angkanya. |
+| **Teknologi** | Next.js 16, Expo SDK 58, Postgres dengan Row-Level Security, PGlite, Drizzle, Vitest. |
+
+> Semua usaha, orang, nomor, dan angka di aplikasi ini fiktif. Tanggal demo dikunci ke Sen, 21 Des 2026 supaya angkanya selalu sama.
+
+## Masalah yang dihadapi
+
+1. **Aplikasi stok hanya menampilkan angka.** Pemilik masih harus menyimpulkan sendiri barang apa yang dibeli, lalu mengetik pesanan ke pemasok satu per satu lewat WhatsApp.
+2. **Peringatan "stok di bawah minimum" datang terlambat.** Angka minimum tidak memperhitungkan kecepatan jual dan lama pemasok mengirim.
+3. **Barang kedaluwarsa** di kafe dan apotek terjual atau terbuang karena batch tidak dilacak.
+4. **Angka stok tidak bisa dijelaskan.** Saat stok diedit langsung, tidak ada yang tahu kenapa angkanya berubah, siapa yang mengubah, dan kapan.
+5. **Catatan dan rak tidak cocok.** Selisih baru ketahuan saat barang dicari dan ternyata tidak ada.
+6. **Pemilik beberapa usaha** takut data satu usaha tercampur dengan usaha lain.
+
+## Untuk siapa
+
+| Persona | Konteks | Memakai |
+|---|---|---|
+| **Pemilik** | Membuka laptop pagi hari, ingin tahu apa yang mendesak dalam lima menit | Web |
+| **Manajer** | Mengurus pesanan pemasok dan memeriksa stok beberapa kali sehari | Web |
+| **Staf gudang** | Berdiri di depan rak atau pintu belakang, satu tangan memegang barang | Mobile |
+
+## Yang kami bawakan
+
+| Masalah | Jawaban di Inventa |
+|---|---|
+| Hanya angka, tanpa arahan | Layar **Hari ini**: tugas pesan ulang, tarik batch, dan hitung ulang, diurutkan dari Rupiah yang dipertaruhkan |
+| Peringatan terlambat | **Sisa hari** per produk dari rata-rata jual 28 hari (akhir pekan lebih berat), waktu tunggu pemasok, dan cadangan |
+| Pesan pemasok manual | Satu klik menyusun **draf WhatsApp** untuk semua barang dari satu pemasok, dibulatkan ke satuan beli |
+| Kedaluwarsa | Batch dan tanggal kedaluwarsa, barang keluar mengikuti **FEFO**, tugas tarik muncul sebelum terlambat |
+| Angka tidak bisa dijelaskan | **Buku besar mutasi tambah-saja**: saldo dihitung dari mutasi, koreksi adalah mutasi baru |
+| Rak tidak cocok | **Opname hitung buta** di ponsel, tetap jalan tanpa sinyal; selisih berulang memicu tugas hitung ulang |
+| Data usaha tercampur | **Row-Level Security** di Postgres, dibuktikan dengan 65 uji isolasi yang dijalankan saat build |
 
 ## Dua aplikasi, satu buku stok
 
-| Aplikasi | Untuk siapa | Isi |
+Web dipakai untuk memutuskan, ponsel untuk mencatat. Keduanya memakai istilah, status, warna, dan logika yang sama dari `packages/domain`.
+
+### Web: pemilik dan manajer
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/web-landing.jpg" alt="Landing Inventa" /></td>
+    <td width="50%"><img src="docs/readme/web-produk.jpg" alt="Daftar produk dengan sisa hari" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Landing dengan cerita produk dan demo prakiraan</sub></td>
+    <td align="center"><sub>Produk diurutkan dari yang paling cepat habis</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/readme/web-kafe.jpg" alt="Hari ini di Kafe Teduh" /></td>
+    <td width="50%"><img src="docs/readme/web-panduan.jpg" alt="Panduan di dalam aplikasi" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Hari ini di Kafe Teduh, dengan alasan tiap angka</sub></td>
+    <td align="center"><sub>Panduan: untuk apa, siapa memakai apa, alur satu hari</sub></td>
+  </tr>
+</table>
+
+### Mobile: staf gudang
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/readme/mobile-hari-ini.png" alt="Hari ini di ponsel" /></td>
+    <td width="25%"><img src="docs/readme/mobile-terima-barang.png" alt="Terima barang" /></td>
+    <td width="25%"><img src="docs/readme/mobile-opname.png" alt="Opname" /></td>
+    <td width="25%"><img src="docs/readme/mobile-akun.png" alt="Ganti usaha" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Hari ini</sub></td>
+    <td align="center"><sub>Terima barang</sub></td>
+    <td align="center"><sub>Opname hitung buta</sub></td>
+    <td align="center"><sub>Ganti usaha</sub></td>
+  </tr>
+</table>
+
+Di demo ini tiap perangkat memegang salinan data contoh sendiri: web memakai Postgres di browser (PGlite, disimpan di IndexedDB), mobile memakai data dalam memori dari seed yang sama, jadi angkanya identik. Di produk sungguhan keduanya menulis ke satu Postgres, sehingga barang yang diterima di ponsel langsung tampil di web.
+
+## Fitur
+
+**Web**
+- Hari ini: daftar kerja, rekap kerugian, panel tugas dengan langkah perhitungan, tunda sampai besok, dan batalkan dalam beberapa detik.
+- Pesanan ke pemasok: draf WhatsApp, tanggal datang dari waktu tunggu, tercatat sebagai dalam pesanan.
+- Produk: stok, sisa hari, tanggal pesan, pemasok, dan nilai stok; kartu stok per produk dari mutasi.
+- Panduan di dalam aplikasi, pintasan papan ketik (`J` `K`, `Enter`, `T`, `/`, `G H`, `G P`, `G U`).
+- Ganti usaha dan pengguna; tiap orang hanya melihat usaha tempat ia terdaftar.
+
+**Mobile**
+- Hari ini yang sama dengan web, barang datang, dan statistik stok.
+- Terima barang dari pesanan pemasok, mutasi masuk dan keluar dengan alasan.
+- Opname hitung buta dengan pemindai barcode; catatan tetap tersimpan tanpa sinyal dan terkirim saat tersambung.
+
+**Belum ada di demo, dengan sengaja:** tambah dan ubah produk atau pemasok, impor dari kasir, cetak label, dan sinkron langsung antara web dan mobile.
+
+## Teknologi
+
+| Lapisan | Pilihan | Alasan |
 |---|---|---|
-| Web (`apps/web`) | Pemilik dan manajer, di laptop | Landing, Hari ini, Produk dan kartu stok, pesanan ke pemasok lewat draf WhatsApp, Panduan |
-| Mobile (`apps/mobile`) | Staf gudang, di ponsel | Hari ini, terima barang, mutasi masuk dan keluar, opname dengan pemindai, tetap jalan tanpa sinyal |
-
-Keduanya memakai istilah, status, warna, dan logika yang sama dari `packages/domain`. Di demo ini tiap perangkat memegang salinan data contoh sendiri: web memakai Postgres di browser (PGlite, disimpan di IndexedDB), mobile memakai data dalam memori dari seed yang sama. Di produk sungguhan keduanya menulis ke satu Postgres dengan Row-Level Security.
-
-## Status
-
-Demo lengkap untuk alur unggulan. Sengaja belum ada: tambah dan ubah produk atau pemasok, impor dari kasir, cetak label, dan sinkron langsung antara web dan mobile. Daftarnya juga tertulis di halaman Panduan di aplikasi.
+| Monorepo | pnpm workspaces, Turborepo | Web, mobile, dan logika bersama dalam satu repo |
+| Web | Next.js 16, React 19, Tailwind CSS 4, motion | Desktop-first, padat informasi |
+| Mobile | Expo SDK 58, Expo Router, Uniwind, React Native Reusables | Satu kode untuk Android dan iOS, token desain yang sama dengan web |
+| Data | Postgres, Drizzle ORM, Row-Level Security | Isolasi per usaha dijaga basis data, bukan hanya kode aplikasi |
+| Demo web | PGlite (Postgres di WebAssembly) | Skema produksi berjalan di browser, tanpa server |
+| Logika | `packages/domain`: zod, fungsi murni | Prakiraan, FEFO, buku besar, dan tugas dipakai web dan mobile |
+| Uji | Vitest, fast-check, uji isolasi basis data | Klaim kualitas bisa diperiksa |
+| Ikon | Lucide; logo usaha contoh dari Phosphor (MIT) | Satu set ikon di kedua permukaan |
 
 ## Menjalankan
 
 Butuh Node 24 dan pnpm 11.
 
-```
+```bash
 pnpm install
 pnpm test
 pnpm typecheck
-```
 
-Web di `http://localhost:3100`:
-
-```
-pnpm --filter @inventa/web dev
-```
-
-Mobile lewat Expo Go, atau versi web di `http://localhost:8081`:
-
-```
-pnpm --filter @inventa/mobile dev
-pnpm --filter @inventa/mobile web
+pnpm --filter @inventa/web dev        # http://localhost:3100
+pnpm --filter @inventa/mobile dev     # Expo Go
+pnpm --filter @inventa/mobile web     # http://localhost:8081
 ```
 
 ## Struktur
@@ -54,17 +154,22 @@ packages/db       skema Drizzle, migrasi dan RLS, seed, tampilan memori, logo us
 docs/             riset, ERD, fondasi, validasi, brand, showcase
 ```
 
-## Dokumen
-
-| Berkas | Isi |
+| Dokumen | Isi |
 |---|---|
-| [docs/RISET_PASAR.md](docs/RISET_PASAR.md) | Masalah, solusi, teknologi, pembanding, matriks fitur |
+| [docs/RISET_PASAR.md](docs/RISET_PASAR.md) | Masalah, pembanding lokal dan global, matriks fitur |
 | [docs/ERD.md](docs/ERD.md) | Model data dan aturan integritas |
 | [docs/FONDASI.md](docs/FONDASI.md) | Persona, alur, bahasa, dan base design |
 | [docs/VALIDASI.md](docs/VALIDASI.md) | Validasi awal terhadap produk sejenis |
-| [docs/brand/](docs/brand/README.md) | Logo, ikon aplikasi, warna, dan sumber logo usaha contoh |
-| [docs/showcase/](docs/showcase/README.md) | Tangkapan layar web dan mobile |
+| [docs/brand/](docs/brand/README.md) | Logo, ikon aplikasi, warna, sumber logo usaha contoh |
+| [docs/showcase/](docs/showcase/README.md) | Tangkapan layar asli web dan mobile |
+
+## Dibuat oleh
+
+<a href="https://scripta.web.id"><img src="apps/web/public/scripta-logo.png" alt="SCRIPTA Team" width="44" align="left" /></a>
+
+Inventa adalah proyek contoh **SCRIPTA Team**: riset, model data, desain, sampai aplikasi web dan mobile. Punya usaha atau ide aplikasi yang mirip?<br />
+[scripta.web.id](https://scripta.web.id) · works.scripta@gmail.com
 
 ## Lisensi
 
-MIT. Logo usaha contoh memakai ikon [Phosphor](https://phosphoricons.com) (MIT).
+[MIT](LICENSE). Logo usaha contoh memakai ikon [Phosphor](https://phosphoricons.com) (MIT).
