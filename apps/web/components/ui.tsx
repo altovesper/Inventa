@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ComponentProps, ReactNode } from "react";
 
 export function cx(...classes: (string | false | null | undefined)[]) {
@@ -112,5 +113,19 @@ export function InventaMark({ size = 40, tone = "dark", className }: { size?: nu
       />
       <path fill={crate} d="M17.5 10H23A1 1 0 0 1 24 11V16.5A1 1 0 0 1 23 17.5H17.5A1 1 0 0 1 16.5 16.5V11A1 1 0 0 1 17.5 10Z" />
     </svg>
+  );
+}
+
+/** SCRIPTA Team logo on its ink tile; the lime mark needs a dark ground. */
+export function ScriptaLogo({ size }: { size: number }) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center justify-center rounded-sm bg-ink"
+      style={{ width: size, height: size }}
+      role="img"
+      aria-label="SCRIPTA Team"
+    >
+      <Image src="/scripta-logo.png" alt="" width={Math.round(size * 0.72)} height={Math.round(size * 0.72)} />
+    </span>
   );
 }

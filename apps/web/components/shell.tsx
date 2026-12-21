@@ -1,13 +1,14 @@
 "use client";
 
 import { DEMO_TODAY } from "@inventa/db";
+import { BUSINESS_LOGOS } from "@inventa/db/logos";
 import { formatDate } from "@inventa/domain";
-import { Boxes, Check, ChevronDown, ClipboardList, Coffee, Pill, RotateCcw, Search, ShoppingBasket } from "lucide-react";
+import { BookOpen, Boxes, Check, ChevronDown, ClipboardList, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type TenantSummary, resetDemoData, useData } from "@/lib/data";
-import { InventaMark, Kbd, cx } from "./ui";
+import { InventaMark, Kbd, ScriptaLogo, cx } from "./ui";
 
 export const BUSINESS_LABEL = { grocery: "Toko kelontong", cafe: "Kafe", pharmacy: "Apotek" } as const;
 export const ROLE_LABEL = { owner: "Pemilik", manager: "Manajer", warehouse_staff: "Staf gudang", viewer: "Pengamat" } as const;
@@ -20,6 +21,7 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
   const nav = [
     { href: `${base}/hari-ini`, label: "Hari ini", icon: ClipboardList, count: taskCount, keys: "G H" },
     { href: `${base}/produk`, label: "Produk", icon: Boxes, count: undefined, keys: "G P" },
+    { href: `${base}/panduan`, label: "Panduan", icon: BookOpen, count: undefined, keys: "G U" },
   ];
   const current = nav.find((n) => pathname.startsWith(n.href));
 
@@ -35,6 +37,7 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
         armed = false;
         if (key === "h") router.push(`${base}/hari-ini`);
         if (key === "p") router.push(`${base}/produk`);
+        if (key === "u") router.push(`${base}/panduan`);
         return;
       }
       if (key === "g") {
@@ -58,18 +61,18 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
       </a>
       <header className="sticky top-0 z-20">
         <div className="bg-pine text-sheet">
-          <div className="mx-auto flex h-[68px] max-w-[1520px] items-center gap-6 px-8">
-            <Link href={`${base}/hari-ini`} className="group flex items-center gap-3" aria-label="Inventa, ke Hari ini">
+          <div className="mx-auto flex h-[68px] max-w-[1520px] items-center gap-4 px-8 xl:gap-6">
+            <Link href={`${base}/hari-ini`} className="group flex shrink-0 items-center gap-3" aria-label="Inventa, ke Hari ini">
               <InventaMark size={38}  />
               <span className="leading-none">
                 <span className="block font-display text-[23px] font-semibold tracking-[-0.01em]">
                   Inventa
                 </span>
-                <span className="mt-1 block text-[11.5px] text-sheet/70">Stok rapi, keputusan jelas.</span>
+                <span className="mt-1 hidden text-[11.5px] text-sheet/70 xl:block">Stok rapi, keputusan jelas.</span>
               </span>
             </Link>
 
-            <nav aria-label="Menu utama" className="ml-4 flex rounded-md bg-black/25 p-1">
+            <nav aria-label="Menu utama" className="flex shrink-0 rounded-md bg-black/25 p-1 xl:ml-4">
               {nav.map((item) => {
                 const active = item === current;
                 const Icon = item.icon;
@@ -80,7 +83,7 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
                     aria-current={active ? "page" : undefined}
                     title={`${item.label} (${item.keys})`}
                     className={cx(
-                      "flex h-9 items-center gap-2 rounded-sm px-3.5 text-[13.5px] font-bold transition-colors duration-150",
+                      "flex h-9 items-center gap-2 whitespace-nowrap rounded-sm px-3 text-[13.5px] xl:px-3.5 font-bold transition-colors duration-150",
                       active ? "bg-sheet text-ink" : "text-sheet/85 hover:bg-white/10 hover:text-sheet",
                     )}
                   >
@@ -104,10 +107,10 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
             <button
               type="button"
               onClick={() => router.push(`${base}/produk?cari=1`)}
-              className="ml-auto flex h-10 w-64 items-center gap-2 rounded-sm border-[1.5px] border-sheet/30 bg-pine-deep px-3 text-left text-[13px] text-sheet/70 transition-colors hover:border-sheet/60 hover:text-sheet"
+              className="ml-auto flex h-10 w-48 min-w-0 items-center gap-2 xl:w-64 rounded-sm border-[1.5px] border-sheet/30 bg-pine-deep px-3 text-left text-[13px] text-sheet/70 transition-colors hover:border-sheet/60 hover:text-sheet"
             >
-              <Search aria-hidden size={15} />
-              Cari produk atau SKU
+              <Search aria-hidden size={15} className="shrink-0" />
+              <span className="truncate">Cari produk atau SKU</span>
               <Kbd className="ml-auto border-sheet/40 bg-transparent text-sheet/80 shadow-none">/</Kbd>
             </button>
 
@@ -125,7 +128,7 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
           <span className="ml-auto flex items-center gap-2 text-muted">
             <span className="label-mono">Tanggal demo</span>
             <span className="font-mono text-[12px] text-ink">{formatDate(DEMO_TODAY, { weekday: true })}</span>
-            <span className="text-faint">· dikunci agar data contoh selalu sama</span>
+            <span className="hidden text-faint xl:inline">· dikunci agar data contoh selalu sama</span>
           </span>
         </div>
       </div>
@@ -136,6 +139,7 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
 
       <footer className="border-t-2 border-ink/10">
         <div className="mx-auto flex h-14 max-w-[1520px] items-center gap-3 px-8 text-[12.5px] text-muted">
+          <ScriptaLogo size={24} />
           <span>
             Proyek contoh oleh <strong className="text-ink">SCRIPTA Team</strong>. Semua usaha, orang, dan nomor di sini fiktif.
           </span>
@@ -169,13 +173,13 @@ function TenantMenu({ current }: { current: TenantSummary }) {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative shrink-0">
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-[272px] items-center gap-2.5 rounded-sm border-[1.5px] border-sheet/30 px-2.5 text-left transition-colors hover:border-sheet/60"
+        className="flex h-11 w-[232px] items-center gap-2.5 rounded-sm xl:w-[272px] border-[1.5px] border-sheet/30 px-2.5 text-left transition-colors hover:border-sheet/60"
       >
         <TenantMark tenant={current} size={28} />
         <span className="min-w-0 flex-1 leading-tight">
@@ -251,21 +255,16 @@ function TenantMenu({ current }: { current: TenantSummary }) {
   );
 }
 
-/**
- * Sample logo for a demo business: a Lucide icon (ISC licence) for its trade
- * on a square in the business's own colour. Same mapping as the mobile app.
- */
-const TRADE_ICON = { cafe: Coffee, pharmacy: Pill, grocery: ShoppingBasket } as const;
-
-export function TenantMark({ tenant, size = 22 }: { tenant: Pick<TenantSummary, "name" | "accentColor" | "businessType">; size?: number }) {
-  const Icon = TRADE_ICON[tenant.businessType];
+/** Sample logo of a demo business; same artwork as the mobile app. */
+export function TenantMark({ tenant, size = 22 }: { tenant: Pick<TenantSummary, "accentColor" | "businessType">; size?: number }) {
+  const logo = BUSINESS_LOGOS[tenant.businessType];
+  const radius = logo.shape === "circle" ? size / 2 : logo.shape === "rounded" ? size * 0.28 : size * 0.12;
   return (
-    <span
-      aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-xs text-white"
-      style={{ background: tenant.accentColor, width: size, height: size }}
-    >
-      <Icon size={Math.round(size * 0.58)} strokeWidth={2.1} />
-    </span>
+    <svg aria-hidden width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0">
+      <rect width={size} height={size} rx={radius} fill={tenant.accentColor} />
+      <g transform={`translate(${size * 0.2} ${size * 0.2}) scale(${(size * 0.6) / 256})`}>
+        <path d={logo.path} fill="#FFFDF8" />
+      </g>
+    </svg>
   );
 }
