@@ -126,7 +126,7 @@ Web menyimpan data di Postgres yang berjalan langsung di browser (PGlite, disimp
 | Data di browser | PGlite (Postgres di WebAssembly) | Skema produksi berjalan di browser, tanpa server |
 | Logika | `packages/domain`: zod, fungsi murni | Prakiraan, FEFO, buku besar, dan tugas dipakai web dan mobile |
 | Uji | Vitest, fast-check, uji isolasi basis data | Klaim kualitas bisa diperiksa |
-| Ikon | Lucide; logo usaha contoh dari Phosphor (MIT) | Satu set ikon di kedua permukaan |
+| Ikon | Lucide; logo usaha dari Phosphor (MIT) | Satu set ikon di kedua permukaan |
 
 ## Menjalankan
 
@@ -148,7 +148,7 @@ pnpm --filter @inventa/mobile web     # http://localhost:8081
 apps/web          Next.js 16: landing dan aplikasi web
 apps/mobile       Expo SDK 58: aplikasi staf gudang
 packages/domain   format, prakiraan, buku besar, tugas harian (+ uji Vitest)
-packages/db       skema Drizzle, migrasi dan RLS, seed, tampilan memori, logo usaha contoh
+packages/db       skema Drizzle, migrasi dan RLS, seed, tampilan memori, logo usaha
 docs/             riset, ERD, fondasi, validasi, brand, showcase
 ```
 
@@ -158,7 +158,7 @@ docs/             riset, ERD, fondasi, validasi, brand, showcase
 | [docs/ERD.md](docs/ERD.md) | Model data dan aturan integritas |
 | [docs/FONDASI.md](docs/FONDASI.md) | Persona, alur, bahasa, dan base design |
 | [docs/VALIDASI.md](docs/VALIDASI.md) | Validasi awal terhadap produk sejenis |
-| [docs/brand/](docs/brand/README.md) | Logo, ikon aplikasi, warna, sumber logo usaha contoh |
+| [docs/brand/](docs/brand/README.md) | Logo, ikon aplikasi, warna, sumber logo usaha |
 | [docs/showcase/](docs/showcase/README.md) | Tangkapan layar asli web dan mobile |
 
 ## Dibuat oleh
@@ -170,4 +170,4 @@ Inventa adalah proyek **SCRIPTA Team**: riset, model data, desain, sampai aplika
 
 ## Lisensi
 
-[MIT](LICENSE). Logo usaha contoh memakai ikon [Phosphor](https://phosphoricons.com) (MIT).
+[MIT](LICENSE). Logo usaha memakai ikon [Phosphor](https://phosphoricons.com) (MIT).
