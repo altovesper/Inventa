@@ -2,7 +2,7 @@
 
 import { DEMO_TODAY } from "@inventa/db";
 import { formatDate } from "@inventa/domain";
-import { Boxes, Check, ChevronDown, ClipboardList, RotateCcw, Search } from "lucide-react";
+import { Boxes, Check, ChevronDown, ClipboardList, Coffee, Pill, RotateCcw, Search, ShoppingBasket } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -89,7 +89,7 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
                     {item.count ? (
                       <span
                         className={cx(
-                          "min-w-5 rounded-full px-1.5 text-center font-mono text-[11px] leading-[18px] tabular",
+                          "min-w-5 rounded-[3px] px-1.5 text-center font-mono text-[11px] leading-[18px] tabular",
                           active ? "bg-rust text-white" : "bg-brass text-ink",
                         )}
                       >
@@ -251,20 +251,21 @@ function TenantMenu({ current }: { current: TenantSummary }) {
   );
 }
 
-/** Square in the business's own colour, so you always know which shop you are in. */
-export function TenantMark({ tenant, size = 22 }: { tenant: Pick<TenantSummary, "name" | "accentColor">; size?: number }) {
+/**
+ * Sample logo for a demo business: a Lucide icon (ISC licence) for its trade
+ * on a square in the business's own colour. Same mapping as the mobile app.
+ */
+const TRADE_ICON = { cafe: Coffee, pharmacy: Pill, grocery: ShoppingBasket } as const;
+
+export function TenantMark({ tenant, size = 22 }: { tenant: Pick<TenantSummary, "name" | "accentColor" | "businessType">; size?: number }) {
+  const Icon = TRADE_ICON[tenant.businessType];
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-xs font-display font-bold text-white"
-      style={{ background: tenant.accentColor, width: size, height: size, fontSize: Math.round(size * 0.42) }}
+      className="inline-flex shrink-0 items-center justify-center rounded-xs text-white"
+      style={{ background: tenant.accentColor, width: size, height: size }}
     >
-      {tenant.name
-        .split(" ")
-        .filter((w) => !["Toko", "Kafe", "Apotek"].includes(w))
-        .slice(0, 2)
-        .map((w) => w[0])
-        .join("")}
+      <Icon size={Math.round(size * 0.58)} strokeWidth={2.1} />
     </span>
   );
 }

@@ -118,8 +118,8 @@ export function ProductsScreen() {
                   active ? "bg-ink text-sheet" : "text-muted hover:bg-teal-soft hover:text-ink",
                 )}
               >
-                {s === "reorder" ? <span aria-hidden className="size-2 rounded-full bg-rust" /> : null}
-                {s === "ordered" ? <span aria-hidden className="size-2 rounded-full bg-teal-bright" /> : null}
+                {s === "reorder" ? <span aria-hidden className="size-2 rounded-[2px] bg-rust" /> : null}
+                {s === "ordered" ? <span aria-hidden className="size-2 rounded-[2px] bg-teal-bright" /> : null}
                 {STATUS_LABEL[s]}
                 <span className={cx("font-mono text-[11px] tabular", active ? "text-sheet/75" : "text-faint")}>{counts[s]}</span>
               </button>
@@ -255,7 +255,7 @@ function DaysLeft({ product }: { product: ProductRow }) {
   const red = level === "out" || level === "late";
   return (
     <span className="flex items-center gap-2.5 whitespace-nowrap">
-      <span className="relative h-3 w-[88px] overflow-hidden rounded-full border-[1.5px] border-ink bg-sheet" aria-hidden>
+      <span className="relative h-3 w-[88px] overflow-hidden rounded-[2px] border-[1.5px] border-ink bg-sheet" aria-hidden>
         <span
           className={cx("absolute inset-y-0 left-0", red ? "bg-rust" : level === "soon" ? "bg-brass" : "bg-teal")}
           style={{ width: `${level === "out" ? 0 : Math.max(width, 6)}%` }}
