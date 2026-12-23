@@ -138,7 +138,7 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
 
       <footer className="border-t-2 border-ink/10">
         <div className="mx-auto flex h-14 max-w-[1520px] items-center gap-3 px-8 text-[12.5px] text-muted">
-          <ScriptaLogo size={24} />
+          <ScriptaLogo size={20} tone="ink" />
           <span>
             Proyek <strong className="text-ink">SCRIPTA Team</strong>.
           </span>
