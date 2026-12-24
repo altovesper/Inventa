@@ -50,16 +50,16 @@ function BootScreen() {
       <div className={cx(APP_WRAP, "mt-7 grid gap-7 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_448px]")}>
         <div className="sheet">
           <div className="px-5 py-5">
-            <Skeleton className="h-6 w-72" />
+            <Skeleton className="h-6 w-72 max-w-full" />
           </div>
           {Array.from({ length: 5 }, (_, i) => (
             <div key={i} className="flex h-[118px] items-center gap-4 border-t border-line-soft px-4 sm:h-[92px] sm:px-5">
               <Skeleton className="h-[44px] w-[46px]" />
-              <div className="flex-1 space-y-2">
-                <Skeleton className="h-3.5 w-32" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-32 max-w-full" />
                 <Skeleton className="h-5 w-96 max-w-full" />
               </div>
-              <Skeleton className="h-6 w-28" />
+              <Skeleton className="hidden h-6 w-28 sm:block" />
             </div>
           ))}
         </div>

@@ -93,7 +93,7 @@ export function ErrorState({ title, error, onRetry }: { title: string; error: Er
     <div role="alert" className="rounded-sm bg-rust-soft px-5 py-4 shadow-[inset_4px_0_0_#b2421c]">
       <p className="font-display text-[18px] font-bold text-rust">{title}</p>
       <p className="mt-1 text-muted">{error.message}</p>
-      <p className="mt-1 text-[13.5px] text-muted">Data contoh tersimpan di browser ini. Coba muat lagi; kalau masih gagal, hapus data situs lalu buka ulang.</p>
+      <p className="mt-1 text-[13.5px] text-muted">Data demo tersimpan di browser ini. Coba muat lagi; kalau masih gagal, hapus data situs lalu buka ulang.</p>
       {onRetry ? (
         <Button className="mt-3" size="sm" onClick={onRetry}>
           Coba lagi
