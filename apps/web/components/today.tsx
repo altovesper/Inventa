@@ -867,7 +867,7 @@ function TodaySkeleton() {
         <div className="h-[110px] bg-black/15" />
         <div className="h-[26px] bg-steel" />
       </div>
-      <div className={cx(APP_WRAP, "mt-7 grid gap-7 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_448px]")}>
+      <div className={cx(APP_WRAP, "mt-7 grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_448px]")}>
         <div className="sheet">
           <div className="px-5 py-5">
             <Skeleton className="h-6 w-72" />
