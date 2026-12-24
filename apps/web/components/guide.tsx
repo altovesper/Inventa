@@ -3,7 +3,8 @@
 import { ArrowRight, Monitor, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { useTenant } from "@/lib/tenant";
-import { Eyebrow, Kbd, cx } from "./ui";
+import { APP_WRAP, PageBand } from "./stockroom";
+import { Kbd, cx } from "./ui";
 
 const DAY = [
   {
@@ -53,17 +54,20 @@ export function GuideScreen() {
   const base = `/app/${tenant.slug}`;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-12">
-      <article className="min-w-0">
-        <Eyebrow>Panduan · 3 menit</Eyebrow>
-        <h1 className="mt-4 text-[40px] font-bold leading-[1.08] tracking-[-0.015em]">Inventa untuk apa?</h1>
-        <p className="mt-4 max-w-[680px] text-[17px] leading-7 text-muted">
+    <>
+    <PageBand
+      title="Inventa untuk apa?"
+      lede={
+        <>
           Inventa membantu toko, kafe, dan apotek kecil menjawab satu pertanyaan setiap pagi:{" "}
-          <strong className="font-bold text-ink">barang mana yang harus diurus hari ini, dan berapa ruginya kalau tidak?</strong> Aplikasi
-          menghitungnya dari catatan stok, lalu menyusun daftar kerja yang diurutkan dari nilai Rupiah terbesar.
-        </p>
-
-        <Section n="01" title="Dua aplikasi, satu buku stok">
+          <strong className="font-bold text-cream">barang mana yang harus diurus hari ini, dan berapa ruginya kalau tidak?</strong> Bacanya
+          sekitar tiga menit.
+        </>
+      }
+    />
+    <div className={cx(APP_WRAP, "grid items-start gap-12 pt-4 lg:grid-cols-[minmax(0,1fr)_340px]")}>
+      <article className="min-w-0 max-w-[920px]">
+        <Section n="1" title="Dua aplikasi, satu buku stok">
           <div className="grid grid-cols-2 gap-4">
             <Surface
               icon={Monitor}
@@ -93,13 +97,13 @@ export function GuideScreen() {
           </p>
         </Section>
 
-        <Section n="02" title="Alur satu hari">
+        <Section n="2" title="Alur satu hari">
           <ol className="sheet overflow-hidden">
             {DAY.map((step, i) => (
-              <li key={step.title} className={cx("grid grid-cols-[88px_minmax(0,1fr)] gap-5 px-6 py-4", i > 0 && "border-t-[1.5px] border-ink/10")}>
+              <li key={step.title} className={cx("grid grid-cols-[88px_minmax(0,1fr)] gap-5 px-6 py-4", i > 0 && "border-t border-line-soft")}>
                 <span className="font-mono text-[13px] tabular text-muted">{step.when}</span>
                 <span>
-                  <span className="label-mono text-[10px]">{step.who}</span>
+                  <span className="text-[12.5px] font-semibold text-teal">{step.who}</span>
                   <span className="mt-1 block text-[16px] font-bold">{step.title}</span>
                   <span className="mt-0.5 block text-[14.5px] leading-6 text-muted">{step.body}</span>
                 </span>
@@ -108,7 +112,7 @@ export function GuideScreen() {
           </ol>
         </Section>
 
-        <Section n="03" title="Bagaimana web dan mobile tersambung">
+        <Section n="3" title="Bagaimana web dan mobile tersambung">
           <div className="space-y-3 text-[15.5px] leading-7 text-muted">
             <p>
               Stok tidak pernah diedit langsung. Setiap perubahan, dari ponsel maupun web, disimpan sebagai <strong className="text-ink">mutasi</strong>{" "}
@@ -118,7 +122,7 @@ export function GuideScreen() {
               Pada produk sungguhan, web dan mobile menulis ke satu basis data Postgres yang sama, dengan aturan akses per usaha (Row-Level Security).
               Barang yang diterima staf di ponsel langsung menambah stok dan menghapus tugas Pesan ulang di web pemilik.
             </p>
-            <div className="rounded-md border-[1.5px] border-ochre/40 bg-ochre-soft px-4 py-3 text-[14.5px] leading-6 text-ink">
+            <div className="rounded-xs bg-manila px-4 py-3 text-[14.5px] leading-6 text-ink">
               <strong>Saat ini keduanya belum tersambung langsung.</strong> Web menyimpan data di Postgres yang berjalan di browser (PGlite), mobile di
               perangkat. Keduanya memakai data awal yang sama, jadi angkanya cocok, tetapi perubahan di satu perangkat belum muncul di perangkat
               lain.
@@ -126,7 +130,7 @@ export function GuideScreen() {
           </div>
         </Section>
 
-        <Section n="04" title="Tahap berikutnya">
+        <Section n="4" title="Yang belum ada di demo">
           <ul className="grid grid-cols-2 gap-x-8 gap-y-2 text-[15px] leading-6 text-muted">
             {["Menambah atau mengubah data produk dan pemasok", "Impor penjualan dari aplikasi kasir", "Mencetak label barcode", "Sinkron langsung antara web dan ponsel"].map((item) => (
               <li key={item} className="flex gap-2.5">
@@ -138,21 +142,17 @@ export function GuideScreen() {
         </Section>
       </article>
 
-      <aside className="sticky top-[100px] space-y-4">
+      <aside className="space-y-4 lg:sticky lg:top-[84px] lg:mt-12">
         <div className="sheet">
-          <div className="border-b-[1.5px] border-ink bg-teal-soft px-5 py-2.5">
-            <span className="label-mono text-ink">Mulai dari sini</span>
-          </div>
+          <h2 className="border-b border-line px-5 py-3 text-[16px] font-bold">Mulai dari sini</h2>
           <div className="space-y-1 p-2">
             <StartLink href={`${base}/hari-ini`} title="Buka Hari ini" body="Lihat tugas pagi ini dan kerjakan yang teratas." />
             <StartLink href={`${base}/produk`} title="Telusuri produk" body="Klik satu baris untuk melihat kartu stoknya." />
           </div>
         </div>
         <div className="sheet">
-          <div className="border-b-[1.5px] border-ink bg-paper px-5 py-2.5">
-            <span className="label-mono text-ink">Pintasan papan ketik</span>
-          </div>
-          <dl className="divide-y-[1.5px] divide-ink/8 px-5">
+          <h2 className="border-b border-line px-5 py-3 text-[16px] font-bold">Pintasan papan ketik</h2>
+          <dl className="divide-y divide-line-soft px-5">
             {KEYS.map((k) => (
               <div key={k.action} className="flex items-center justify-between gap-3 py-2.5">
                 <dt className="text-[13.5px]">{k.action}</dt>
@@ -167,14 +167,15 @@ export function GuideScreen() {
         </div>
       </aside>
     </div>
+    </>
   );
 }
 
 function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-12">
-      <div className="mb-4 flex items-baseline gap-3 border-b-[1.5px] border-ink pb-2.5">
-        <span className="font-mono text-[12px] text-muted">{n}</span>
+    <section className="mt-10">
+      <div className="mb-4 flex items-baseline gap-3">
+        <span aria-hidden className="font-hand text-[28px] font-bold leading-none text-rust">{n}</span>
         <h2 className="text-[22px] font-bold">{title}</h2>
       </div>
       {children}
@@ -186,7 +187,7 @@ function Surface({ icon: Icon, name, where, items }: { icon: typeof Monitor; nam
   return (
     <div className="sheet p-5">
       <div className="flex items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-sm bg-pine text-sheet">
+        <span className="flex size-9 items-center justify-center rounded-xs bg-wall text-cream">
           <Icon aria-hidden size={18} strokeWidth={2.2} />
         </span>
         <span>

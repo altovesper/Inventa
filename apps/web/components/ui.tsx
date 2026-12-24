@@ -38,11 +38,12 @@ export function Button({
   );
 }
 
-export function Kbd({ children, className }: { children: ReactNode; className?: string }) {
+export function Kbd({ children, className, onDark }: { children: ReactNode; className?: string; onDark?: boolean }) {
   return (
     <kbd
       className={cx(
-        "inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-xs border border-ink/40 bg-sheet px-1 font-mono text-[10.5px] leading-none text-muted",
+        "inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-xs border px-1 font-mono text-[10.5px] leading-none",
+        onDark ? "border-cream/45 bg-white/5 text-cream" : "border-ink/40 bg-sheet text-muted",
         className,
       )}
     >
@@ -72,10 +73,14 @@ export function EmptyState({
   stamp?: string;
 }) {
   return (
-    <div className="relative rounded-md border-[1.5px] border-dashed border-ink/35 bg-sheet px-8 py-10 text-center">
-      {stamp ? (
-        <span className="stamp mb-3 text-teal">{stamp}</span>
-      ) : null}
+    <div className="relative rounded-sm bg-sheet px-8 py-10 text-center shadow-[0_0_0_1px_#e3dccb]">
+      {/* An empty shelf slot: the same dashed outline the shelf scene uses for stock that ran out. */}
+      <svg aria-hidden width="88" height="54" viewBox="0 0 88 54" className="mx-auto mb-4">
+        <rect x="10" y="4" width="68" height="40" fill="none" stroke="#9a8f7a" strokeWidth="1.5" strokeDasharray="5 4" />
+        <rect x="0" y="44" width="88" height="8" fill="#71857c" />
+        <rect x="0" y="44" width="88" height="2.5" fill="#98aaa2" />
+      </svg>
+      {stamp ? <span className="stamp mb-2 text-teal">{stamp}</span> : null}
       <p className="font-display text-[22px] font-bold leading-7">{title}</p>
       <p className="mx-auto mt-2 max-w-md text-[14.5px] leading-6 text-muted">{body}</p>
       {action ? <div className="mt-5">{action}</div> : null}
@@ -85,9 +90,10 @@ export function EmptyState({
 
 export function ErrorState({ title, error, onRetry }: { title: string; error: Error; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-md border-[1.5px] border-rust bg-rust-soft px-5 py-4">
+    <div role="alert" className="rounded-sm bg-rust-soft px-5 py-4 shadow-[inset_4px_0_0_#b2421c]">
       <p className="font-display text-[18px] font-bold text-rust">{title}</p>
       <p className="mt-1 text-muted">{error.message}</p>
+      <p className="mt-1 text-[13.5px] text-muted">Data contoh tersimpan di browser ini. Coba muat lagi; kalau masih gagal, hapus data situs lalu buka ulang.</p>
       {onRetry ? (
         <Button className="mt-3" size="sm" onClick={onRetry}>
           Coba lagi
@@ -121,7 +127,11 @@ export function InventaMark({ size = 40, tone = "dark", className }: { size?: nu
  * sits on an ink tile; in the quiet footers it is drawn in ink, like the icons
  * beside it, instead of a dark square on cream.
  */
-export function ScriptaLogo({ size, tone = "tile" }: { size: number; tone?: "tile" | "ink" }) {
+export function ScriptaLogo({ size, tone = "tile" }: { size: number; tone?: "tile" | "ink" | "bare" }) {
+  // On the dark stockroom wall the lime mark reads by itself, no tile needed.
+  if (tone === "bare") {
+    return <Image src="/scripta-logo.png" alt="SCRIPTA Team" width={size} height={size} className="shrink-0" />;
+  }
   if (tone === "ink") {
     return <Image src="/scripta-logo-ink.png" alt="SCRIPTA Team" width={size} height={size} className="shrink-0" />;
   }
