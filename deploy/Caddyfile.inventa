@@ -1,0 +1,5 @@
+@inventa host inventa.scripta.web.id
+handle @inventa {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3100
+}
