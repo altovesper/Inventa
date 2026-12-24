@@ -32,6 +32,23 @@ Pinus `#0F3D37`, krem `#F5F4F0`, karat `#B2421C`, karat terang `#E8774A` (hanya 
 - Mengganti warna peti. Karat berarti "perlu diurus".
 - Memindahkan peti ke rak atas atau menambah peti.
 
+## Dunia visual: rak yang bicara
+
+Inventa diambil dari tempat kerjanya sendiri: gudang belakang toko kecil. Setiap keputusan di bawah punya satu alasan.
+
+| Unsur | Alasan |
+|---|---|
+| Dinding batako hijau pinus (`#0F3D37`) | Pita kepala setiap layar; warna yang sama dengan mark, jadi aplikasi dan logo terasa satu tempat |
+| Rak besi siku berlubang (`#71857C`) | Bibir rak menjadi tepi berbentuk antara kepala dan isi, pengganti garis lurus biasa |
+| Kardus kraft (`#C99459`) | Isinya sebanding dengan sisa hari stok; kosong bergaris berarti habis, sama dengan status di tabel |
+| Label harga kuning (`#F2C94C`) | Harga jual dari data contoh, dan warna sorot untuk angka Rupiah yang dipertaruhkan |
+| Tulisan spidol (Kalam) | Hanya untuk tulisan tangan di rak dan nomor urut tugas; isi tetap Hanken Grotesk |
+| Cap merah karat (`#B2421C`) | Batch dekat atau lewat kedaluwarsa; karat tetap berarti "perlu diurus" |
+| Tanda golongan obat | Lingkaran hijau (bebas) dan merah K (keras) pada kemasan apotek, mengikuti tanda yang dikenal pembeli |
+| Lampu kerja bersorot tegas | Bergeser ke barang yang dipilih, menunjukkan asal panel tugas di kanan |
+
+Gaya gambarnya bidang datar dengan garis tinta, kardus tiga sisi, dan bayangan keras tanpa blur, supaya tetap tajam di layar 1× maupun 2×. Gerak hanya lampu yang bergeser dan label yang berayun saat dipilih; keduanya mati di `prefers-reduced-motion`.
+
 ## Logo contoh usaha
 
 Usaha di data demo (Kafe Teduh, Toko Sumber Rejeki, Apotek Sehat Sentosa) fiktif. Logonya ikon isi penuh dari [Phosphor Icons](https://phosphoricons.com) (lisensi MIT) di atas bentuk berwarna usaha:
