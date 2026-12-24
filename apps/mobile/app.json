@@ -6,7 +6,7 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F2EFE6",
+    "backgroundColor": "#ECE8DC",
     "ios": {
       "bundleIdentifier": "id.web.scripta.inventa",
       "supportsTablet": false,
@@ -39,7 +39,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 112,
-          "backgroundColor": "#F2EFE6",
+          "backgroundColor": "#ECE8DC",
           "resizeMode": "contain"
         }
       ],

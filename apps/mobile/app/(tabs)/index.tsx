@@ -47,7 +47,7 @@ export default function Home() {
                   <ChevronDown size={15} color={color.muted} strokeWidth={2.4} />
                 </View>
                 <Text variant="small" numberOfLines={1}>
-                  {me.userName} · {ROLE_LABEL[me.role]}
+                  {me.userName}, {ROLE_LABEL[me.role]?.toLowerCase()}
                 </Text>
               </View>
             </Pressable>
@@ -55,7 +55,7 @@ export default function Home() {
         }
       >
         <Text variant="muted" className="mt-0.5">
-          {formatDate(today, { weekday: true })} · {view.tasks.length === 0 ? "tidak ada yang mendesak" : `${view.tasks.length} hal perlu diurus`}
+          {view.tasks.length === 0 ? "Tidak ada yang mendesak" : `${view.tasks.length} hal perlu diurus`} pada {formatDate(today, { weekday: true })}
         </Text>
       </ScreenHeader>
 
@@ -139,7 +139,7 @@ export default function Home() {
                         {items}
                       </Text>
                       <Text variant="small" numberOfLines={1}>
-                        {o.supplierName} · <Text variant="code" className="text-muted-foreground text-[12px]">{o.number}</Text>
+                        {o.supplierName}, <Text variant="code" className="text-muted-foreground text-[12px]">{o.number}</Text>
                       </Text>
                     </View>
                   </Row>
@@ -149,7 +149,7 @@ export default function Home() {
           </Section>
         ) : null}
 
-        <Section title={filter ? `Daftar kerja · ${KIND[filter].label}` : "Daftar kerja"} aside="urut nilai Rupiah">
+        <Section title={filter ? `Daftar kerja: ${KIND[filter].label}` : "Daftar kerja"} aside="urut nilai Rupiah">
           <Group>
             {tasks.length === 0 ? (
               <EmptyState title="Semua beres." body="Tidak ada barang yang perlu dipesan, ditarik, atau dihitung ulang. Daftar ini disusun ulang tiap pagi." />

@@ -111,7 +111,7 @@ export default function Stocktake() {
 
       {counted > 0 ? (
         <View className="bg-card border-border absolute bottom-0 left-0 right-0 border-t px-4 pt-3">
-          <Button icon={Send} label={`Kirim hasil hitung · ${counted} produk`} onPress={submit} />
+          <Button icon={Send} label={`Kirim hasil hitung ${counted} produk`} onPress={submit} />
           <Pressable accessibilityRole="button" onPress={clearCounts} className="items-center py-2.5">
             <Text className="font-body-semibold text-destructive text-[15px]">Mulai ulang hitungan</Text>
           </Pressable>
@@ -170,7 +170,7 @@ function CountRow({
           </Text>
         </View>
         <Text variant="code">
-          {product.sku} · {product.baseUnit}
+          {product.sku}, satuan {product.baseUnit}
         </Text>
       </View>
       <View className="h-11 flex-row items-center gap-1">

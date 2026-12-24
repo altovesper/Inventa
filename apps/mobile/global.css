@@ -13,7 +13,7 @@
  * change them in both places. Corners stay near-sharp: 4 to 10 px.
  */
 @theme {
-  --color-background: #f2efe6;
+  --color-background: #ece8dc;
   --color-foreground: #10231f;
   --color-card: #fffdf8;
   --color-card-foreground: #10231f;
@@ -37,6 +37,15 @@
   --color-faint: #6b7570;
   --color-hairline: #e6e0d1;
   --color-sheet: #fffdf8;
+  --color-wall: #0f3d37;
+  --color-price: #f2c94c;
+  --color-kraft: #c99459;
+  --color-kraft-soft: #efe2cb;
+  --color-steel: #71857c;
+  --color-manila: #f1e3bf;
+  --color-receipt: #fbf7ec;
+  --color-cream: #f4eedd;
+  --color-cream-dim: #b9c7c0;
 
   --color-reorder: #b2421c;
   --color-reorder-soft: #f7e2d7;
