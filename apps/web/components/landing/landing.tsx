@@ -33,7 +33,7 @@ export function Landing({ data }: { data: LandingData }) {
       </main>
       <footer className="border-t-[1.5px] border-ink/15">
         <div className={cx(WRAP, "flex h-16 items-center gap-3 text-[13px] text-muted")}>
-          <ScriptaLogo size={26} />
+          <ScriptaLogo size={22} tone="ink" />
           <span>
             Inventa adalah proyek <strong className="text-ink">SCRIPTA Team</strong>.
           </span>

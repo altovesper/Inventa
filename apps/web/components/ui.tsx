@@ -116,8 +116,15 @@ export function InventaMark({ size = 40, tone = "dark", className }: { size?: nu
   );
 }
 
-/** SCRIPTA Team logo on its ink tile; the lime mark needs a dark ground. */
-export function ScriptaLogo({ size }: { size: number }) {
+/**
+ * SCRIPTA Team logo. The lime mark needs a dark ground, so in boxed blocks it
+ * sits on an ink tile; in the quiet footers it is drawn in ink, like the icons
+ * beside it, instead of a dark square on cream.
+ */
+export function ScriptaLogo({ size, tone = "tile" }: { size: number; tone?: "tile" | "ink" }) {
+  if (tone === "ink") {
+    return <Image src="/scripta-logo-ink.png" alt="SCRIPTA Team" width={size} height={size} className="shrink-0" />;
+  }
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center rounded-sm bg-ink"
