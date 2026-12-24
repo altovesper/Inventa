@@ -1,6 +1,8 @@
 import { DEMO_TODAY, HISTORY_DAYS, createDatabase, loadToday, runIsolationTests, seed, withTenant } from "@inventa/db";
 import { type DailyTask, addDays, draftsFromTasks, whatsappMessage } from "@inventa/domain";
 import { sql } from "drizzle-orm";
+import type { ShelfProduct, ShelfTask } from "./shelf";
+import { shelfInput } from "./shelf-input";
 
 // Everything the landing page shows is computed here, at build time, from
 // the same seed and the same Postgres schema the demo runs in the browser.
@@ -27,6 +29,7 @@ export interface LandingData {
     firstSaleOn: string;
     demand: [string, number][];
   };
+  shelf: { products: ShelfProduct[]; tasks: ShelfTask[] };
   counts: { tenants: number; products: number; movements: number; historyDays: number };
   isolation: { passed: number; total: number; examples: { name: string; acting: string; target: string; passed: boolean }[] };
 }
@@ -133,6 +136,7 @@ async function build(): Promise<LandingData> {
         firstSaleOn: addDays(DEMO_TODAY, -HISTORY_DAYS),
         demand: demand.map((d) => [d.day, Number(d.qty_out)]),
       },
+      shelf: shelfInput(view),
       counts: {
         tenants: rows.tenants.length,
         products: rows.products.length,
