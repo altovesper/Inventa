@@ -142,7 +142,7 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
         <div className={cx(APP_WRAP, "flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 py-3 text-[12.5px] text-muted")}>
           <ScriptaLogo size={20} tone="ink" />
           <span>
-            Proyek contoh <strong className="text-ink">SCRIPTA Team</strong>. Usaha, orang, dan angkanya fiktif.
+            Dibangun oleh <strong className="text-ink">SCRIPTA Team</strong>. Nama usaha dan orang di layar adalah karangan.
           </span>
           <a href="https://scripta.web.id" target="_blank" rel="noopener noreferrer" className="ml-auto underline underline-offset-2 hover:text-ink">
             scripta.web.id

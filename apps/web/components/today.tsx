@@ -170,7 +170,7 @@ export function TodayScreen() {
           <>
             Tanggal demo dikunci
             <span className="block font-mono text-[15px] font-semibold text-cream">{formatDate(v.today, { weekday: true })}</span>
-            agar data contoh selalu sama
+            agar data demo selalu sama
           </>
         }
         shelf={{
@@ -875,12 +875,12 @@ function TodaySkeleton() {
           {Array.from({ length: 5 }, (_, i) => (
             <div key={i} className="flex h-[118px] items-center gap-4 border-t border-line-soft px-4 sm:h-[92px] sm:px-5">
               <Skeleton className="h-[44px] w-[46px]" />
-              <div className="flex-1 space-y-2">
-                <Skeleton className="h-3.5 w-32" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-32 max-w-full" />
                 <Skeleton className="h-5 w-96 max-w-full" />
                 <Skeleton className="h-3.5 w-72 max-w-full" />
               </div>
-              <Skeleton className="h-6 w-28" />
+              <Skeleton className="hidden h-6 w-28 sm:block" />
             </div>
           ))}
         </div>

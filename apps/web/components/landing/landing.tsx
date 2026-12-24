@@ -35,7 +35,7 @@ export function Landing({ data }: { data: LandingData }) {
         <div className={cx(WRAP, "flex h-16 items-center gap-3 text-[13px] text-muted")}>
           <ScriptaLogo size={22} tone="ink" />
           <span>
-            Inventa adalah proyek contoh <strong className="text-ink">SCRIPTA Team</strong>. Usaha dan datanya fiktif.
+            Inventa dibangun oleh <strong className="text-ink">SCRIPTA Team</strong>. Nama usaha dan orang di layar adalah karangan.
           </span>
           <a href="https://scripta.web.id" target="_blank" rel="noopener noreferrer" className="ml-auto underline underline-offset-2 hover:text-ink">
             scripta.web.id
@@ -63,7 +63,6 @@ function Hero({ data }: { data: LandingData }) {
         <Link href="/" className="flex items-center gap-2.5">
           <InventaMark size={32} />
           <span className="font-display text-[23px] font-semibold text-cream">Inventa</span>
-          <span className="ml-1 hidden text-[12.5px] text-cream-dim sm:inline">proyek contoh</span>
         </Link>
         <nav aria-label="Bagian halaman" className="ml-4 hidden gap-1 text-[14.5px] font-semibold lg:flex">
           {NAV.map(([href, label]) => (
@@ -77,15 +76,15 @@ function Hero({ data }: { data: LandingData }) {
         </Link>
       </div>
 
-      <div className={cx(WRAP, "relative grid gap-y-6 pt-8 lg:pt-10 min-[1600px]:grid-cols-[auto_minmax(0,1fr)] min-[1600px]:gap-x-16 min-[1600px]:pr-[calc(clamp(20px,4.4vw,80px)+380px)]")}>
-        <p className="text-[15px] text-cream-dim min-[1600px]:col-span-2">
+      <div className={cx(WRAP, "relative grid gap-y-6 pt-8 lg:pt-10 min-[1600px]:pr-[calc(clamp(20px,4.4vw,80px)+380px)]")}>
+        <p className="text-[15px] text-cream-dim">
           Gudang belakang <strong className="font-semibold text-cream">{data.tenantName}</strong>, {weekdayName(data.today)} {formatDate(data.today)}, pukul 07.15.
         </p>
         <h1 className="max-w-[17.5ch] text-[clamp(40px,4.6vw,80px)] font-bold leading-[0.98] tracking-[-0.015em] text-cream min-[1600px]:text-[clamp(80px,5vw,104px)]">
           Rak sudah tahu apa yang kurang. <span className="text-price">Inventa menuliskannya untukmu.</span>
         </h1>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-9 min-[1600px]:flex-col min-[1600px]:items-start min-[1600px]:self-end min-[1600px]:pb-3">
-          <p className="max-w-[54ch] text-[17px] leading-[1.6] text-[#dfe6e1] lg:pr-[300px] xl:pr-0">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-9">
+          <p className="max-w-[54ch] text-[17px] leading-[1.6] text-[#dfe6e1] lg:pr-[300px] xl:pr-0 min-[1600px]:pr-0">
             Dari mutasi stok tiga bulan, Inventa menggantungkan catatan di rak: barang yang harus dipesan, batch yang harus keluar
             duluan, dan berapa Rupiah taruhannya kalau dibiarkan.
           </p>
@@ -398,7 +397,7 @@ function Proof({ data }: { data: LandingData }) {
     <section id="coba" className="mt-12 scroll-mt-6 bg-[#e4dfd1] py-24">
       <div className={WRAP}>
         <SectionHead title="Geser stoknya, lihat kapan harus pesan.">
-          Ini fungsi prakiraan yang sama dengan yang dipakai aplikasi, berjalan di halaman ini dengan penjualan 28 hari dari data contoh.
+          Ini fungsi prakiraan yang sama dengan yang dipakai aplikasi, berjalan di halaman ini dengan penjualan 28 hari dari data demo.
           Rata-rata tertimbang (hari terbaru lebih berat) dikalikan faktor hari, lalu stok dijalankan maju hari demi hari sampai habis.
         </SectionHead>
         <div className="mt-10">
@@ -540,7 +539,7 @@ function Closing() {
           <div>
             <h2 className="text-[clamp(30px,2.6vw,42px)] font-bold leading-[1.08] text-cream">Punya usaha atau ide aplikasi yang mirip?</h2>
             <p className="mt-3 max-w-[640px] text-[16.5px] leading-7 text-cream-dim">
-              Inventa adalah proyek contoh oleh SCRIPTA Team, dibuat untuk menunjukkan cara kami merancang produk: riset, model data, desain,
+              Inventa adalah salah satu produk yang kami bangun di SCRIPTA Team, dari riset, model data, dan desain
               sampai aplikasi web dan mobile. Ceritakan kebutuhanmu, kami bantu mewujudkannya.
             </p>
           </div>
