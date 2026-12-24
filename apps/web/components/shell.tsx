@@ -54,7 +54,7 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
   }, [base, router]);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-0">
       <a href="#isi" className="btn absolute -top-14 left-3 z-50 h-10 bg-price px-4 text-ink focus:top-3">
         Lompat ke isi
       </a>
@@ -66,7 +66,7 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
             <span className="font-display text-[22px] font-semibold tracking-[-0.01em] text-cream">Inventa</span>
           </Link>
 
-          <nav aria-label="Menu utama" className="ml-2 flex shrink-0 gap-1 xl:ml-6">
+          <nav aria-label="Menu utama" className="ml-2 hidden shrink-0 gap-1 md:flex xl:ml-6">
             {nav.map((item) => {
               const active = item === current;
               return (
@@ -94,7 +94,8 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
           <button
             type="button"
             onClick={() => router.push(`${base}/produk?cari=1`)}
-            className="ml-auto flex h-10 w-44 min-w-0 items-center gap-2 rounded-xs px-3 text-left text-[13.5px] text-cream-dim shadow-[inset_0_0_0_1px_#f4eedd47] transition-colors hover:text-cream hover:shadow-[inset_0_0_0_1px_#f4eedd99] xl:w-72"
+            aria-label="Cari produk atau SKU"
+            className="ml-auto hidden h-10 w-44 min-w-0 items-center gap-2 rounded-xs px-3 text-left md:flex text-[13.5px] text-cream-dim shadow-[inset_0_0_0_1px_#f4eedd47] transition-colors hover:text-cream hover:shadow-[inset_0_0_0_1px_#f4eedd99] xl:w-72"
           >
             <Search aria-hidden size={15} className="shrink-0" />
             <span className="truncate">Cari produk atau SKU</span>
@@ -105,12 +106,40 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
         </div>
       </header>
 
-      <main id="isi" className="flex-1 pb-16">
+      <main id="isi" className="flex-1 pb-12 md:pb-16">
         {children}
       </main>
 
+      {/* Phones get a thumb-reach tab bar, the same three places plus search. */}
+      <nav
+        aria-label="Menu utama"
+        className="wall fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-black/30 pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {[...nav, { href: `${base}/produk?cari=1`, label: "Cari", icon: Search, count: undefined, keys: "/" }].map((item) => {
+          const active = item === current;
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cx("relative flex h-[60px] flex-col items-center justify-center gap-1 text-[11.5px] font-semibold", active ? "text-price" : "text-cream/80")}
+            >
+              {active ? <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] bg-price" /> : null}
+              <Icon aria-hidden size={21} strokeWidth={2} />
+              {item.label}
+              {item.count ? (
+                <span className="absolute left-[calc(50%+6px)] top-2 min-w-[18px] rounded-[2px] bg-rust px-1 text-center font-mono text-[10.5px] leading-[17px] text-white tabular">
+                  {item.count}
+                </span>
+              ) : null}
+            </Link>
+          );
+        })}
+      </nav>
+
       <footer className="border-t border-ink/10">
-        <div className={cx(APP_WRAP, "flex h-14 items-center gap-3 text-[12.5px] text-muted")}>
+        <div className={cx(APP_WRAP, "flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 py-3 text-[12.5px] text-muted")}>
           <ScriptaLogo size={20} tone="ink" />
           <span>
             Proyek contoh <strong className="text-ink">SCRIPTA Team</strong>. Usaha, orang, dan angkanya fiktif.
@@ -145,13 +174,13 @@ function TenantMenu({ current }: { current: TenantSummary }) {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative shrink-0">
+    <div ref={ref} className="relative ml-auto shrink-0 md:ml-0">
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-[220px] items-center gap-2.5 rounded-xs px-2 text-left text-cream shadow-[inset_0_0_0_1px_#f4eedd47] transition-colors hover:shadow-[inset_0_0_0_1px_#f4eedd99] xl:w-[260px]"
+        className="flex h-11 w-[min(220px,calc(100vw-190px))] items-center gap-2.5 rounded-xs px-2 text-left text-cream shadow-[inset_0_0_0_1px_#f4eedd47] transition-colors hover:shadow-[inset_0_0_0_1px_#f4eedd99] xl:w-[260px]"
       >
         <TenantMark tenant={current} size={28} />
         <span className="min-w-0 flex-1 leading-tight">
@@ -164,7 +193,7 @@ function TenantMenu({ current }: { current: TenantSummary }) {
       </button>
 
       {open ? (
-        <div role="menu" className="sheet absolute right-0 top-[calc(100%+10px)] z-30 w-[320px] overflow-hidden text-ink">
+        <div role="menu" className="sheet absolute right-0 top-[calc(100%+10px)] z-30 w-[min(320px,calc(100vw-24px))] overflow-hidden text-ink">
           <p className="border-b border-line bg-paper px-4 py-2.5 text-[12.5px] font-semibold text-muted">Usaha yang bisa kamu buka</p>
           <div className="py-1">
             {tenants.map((t) => (

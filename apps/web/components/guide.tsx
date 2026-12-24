@@ -68,7 +68,7 @@ export function GuideScreen() {
     <div className={cx(APP_WRAP, "grid items-start gap-12 pt-4 lg:grid-cols-[minmax(0,1fr)_340px]")}>
       <article className="min-w-0 max-w-[920px]">
         <Section n="1" title="Dua aplikasi, satu buku stok">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Surface
               icon={Monitor}
               name="Web"
@@ -100,7 +100,7 @@ export function GuideScreen() {
         <Section n="2" title="Alur satu hari">
           <ol className="sheet overflow-hidden">
             {DAY.map((step, i) => (
-              <li key={step.title} className={cx("grid grid-cols-[88px_minmax(0,1fr)] gap-5 px-6 py-4", i > 0 && "border-t border-line-soft")}>
+              <li key={step.title} className={cx("grid grid-cols-[64px_minmax(0,1fr)] gap-3 px-4 py-4 sm:grid-cols-[88px_minmax(0,1fr)] sm:gap-5 sm:px-6", i > 0 && "border-t border-line-soft")}>
                 <span className="font-mono text-[13px] tabular text-muted">{step.when}</span>
                 <span>
                   <span className="text-[12.5px] font-semibold text-teal">{step.who}</span>
@@ -131,7 +131,7 @@ export function GuideScreen() {
         </Section>
 
         <Section n="4" title="Yang belum ada di demo">
-          <ul className="grid grid-cols-2 gap-x-8 gap-y-2 text-[15px] leading-6 text-muted">
+          <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2 text-[15px] leading-6 text-muted">
             {["Menambah atau mengubah data produk dan pemasok", "Impor penjualan dari aplikasi kasir", "Mencetak label barcode", "Sinkron langsung antara web dan ponsel"].map((item) => (
               <li key={item} className="flex gap-2.5">
                 <span aria-hidden className="mt-[9px] size-1.5 shrink-0 bg-muted" />
@@ -150,7 +150,7 @@ export function GuideScreen() {
             <StartLink href={`${base}/produk`} title="Telusuri produk" body="Klik satu baris untuk melihat kartu stoknya." />
           </div>
         </div>
-        <div className="sheet">
+        <div className="sheet max-md:hidden">
           <h2 className="border-b border-line px-5 py-3 text-[16px] font-bold">Pintasan papan ketik</h2>
           <dl className="divide-y divide-line-soft px-5">
             {KEYS.map((k) => (

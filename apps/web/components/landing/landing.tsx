@@ -135,7 +135,7 @@ function Hero({ data }: { data: LandingData }) {
         </div>
       </div>
 
-      <div className="mt-8 overflow-hidden">
+      <div className="no-scrollbar mt-8 overflow-x-auto overflow-y-hidden overscroll-x-contain">
         <ShelfScene
           variant="hero"
           products={data.shelf.products}

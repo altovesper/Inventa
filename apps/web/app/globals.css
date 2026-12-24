@@ -242,3 +242,11 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Sideways shelves on phones scroll by touch; the bar would only add noise. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

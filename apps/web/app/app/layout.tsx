@@ -53,7 +53,7 @@ function BootScreen() {
             <Skeleton className="h-6 w-72" />
           </div>
           {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="flex h-[92px] items-center gap-4 border-t border-line-soft px-5">
+            <div key={i} className="flex h-[118px] items-center gap-4 border-t border-line-soft px-4 sm:h-[92px] sm:px-5">
               <Skeleton className="h-[44px] w-[46px]" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-3.5 w-32" />

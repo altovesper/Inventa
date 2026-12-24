@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import type { ShelfProduct, ShelfTask } from "@/lib/shelf";
 import { fillFor } from "@/lib/shelf";
 import { ShelfScene } from "./shelf-scene";
@@ -32,6 +32,20 @@ export function PageBand({
   aside?: ReactNode;
   shelf?: { products: ShelfProduct[]; tasks: ShelfTask[]; selectedKey?: string | null; onSelect?: (key: string) => void; label: string };
 }) {
+  const strip = useRef<HTMLDivElement>(null);
+  // On narrow screens the shelf scrolls sideways; keep the lit item in view.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const box = strip.current;
+      const lamp = box?.querySelector<SVGGElement>(".shelf-lamp");
+      if (!box || !lamp || box.scrollWidth <= box.clientWidth) return;
+      const r = lamp.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      box.scrollTo({ left: box.scrollLeft + r.left + r.width / 2 - b.left - b.width / 2, behavior: "smooth" });
+    }, 450);
+    return () => window.clearTimeout(t);
+  }, [shelf?.selectedKey]);
+
   return (
     <section className="wall">
       <div className={cx(APP_WRAP, "grid items-end gap-x-10 gap-y-4 pb-1 pt-7 lg:grid-cols-[minmax(0,1fr)_auto]")}>
@@ -42,7 +56,7 @@ export function PageBand({
         {aside ? <div className="text-[13px] leading-5 text-cream-dim lg:text-right">{aside}</div> : null}
       </div>
       {shelf ? (
-        <div className="mt-3 overflow-hidden">
+        <div ref={strip} className="no-scrollbar mt-3 overflow-x-auto overflow-y-hidden overscroll-x-contain">
           <ShelfScene variant="strip" {...shelf} className="min-w-[1000px]" />
         </div>
       ) : (
@@ -91,7 +105,7 @@ export function Pager({ page, total, onPage, noun }: { page: number; total: numb
           aria-label="Halaman sebelumnya"
           disabled={page === 0}
           onClick={() => onPage(page - 1)}
-          className="flex size-9 items-center justify-center rounded-xs border border-line bg-sheet text-ink hover:bg-paper disabled:opacity-35"
+          className="flex size-11 items-center justify-center rounded-xs border border-line bg-sheet md:size-9 text-ink hover:bg-paper disabled:opacity-35"
         >
           <ChevronLeft size={16} strokeWidth={2.25} />
         </button>
@@ -103,7 +117,7 @@ export function Pager({ page, total, onPage, noun }: { page: number; total: numb
           aria-label="Halaman berikutnya"
           disabled={page >= pages - 1}
           onClick={() => onPage(page + 1)}
-          className="flex size-9 items-center justify-center rounded-xs border border-line bg-sheet text-ink hover:bg-paper disabled:opacity-35"
+          className="flex size-11 items-center justify-center rounded-xs border border-line bg-sheet md:size-9 text-ink hover:bg-paper disabled:opacity-35"
         >
           <ChevronRight size={16} strokeWidth={2.25} />
         </button>

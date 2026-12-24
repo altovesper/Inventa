@@ -59,6 +59,8 @@ export function TodayScreen() {
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [orderFor, setOrderFor] = useState<string | null>(null);
+  // Phones show the task panel as a bottom sheet; wide screens always show it beside the list.
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const listRef = useRef<HTMLOListElement>(null);
 
@@ -105,6 +107,19 @@ export function TodayScreen() {
   }, [tasks, selected, snooze, canWrite]);
 
   useEffect(() => {
+    if (!sheetOpen) return;
+    // Keep the page still behind the sheet on phones.
+    const phone = window.matchMedia("(max-width: 1023px)").matches;
+    if (phone) document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSheetOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [sheetOpen]);
+
+  useEffect(() => {
     listRef.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(selected?.key ?? "")}"]`)?.scrollIntoView({ block: "nearest" });
   }, [selected?.key]);
 
@@ -133,7 +148,7 @@ export function TodayScreen() {
                 Kalau dibiarkan, sekitar <strong className="font-bold text-price tabular">{formatRupiah(v.summary.totalImpact)}</strong> hilang
                 dari penjualan atau terbuang. Mulai dari nomor 1: {lead ? lead.title.charAt(0).toLowerCase() + lead.title.slice(1) : ""}.
               </p>
-              <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-cream-dim">
+              <p className="mt-3 hidden flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-cream-dim md:flex">
                 <span className="flex items-center gap-1.5">
                   <Kbd onDark>J</Kbd>
                   <Kbd onDark>K</Kbd> pilih
@@ -165,6 +180,7 @@ export function TodayScreen() {
             setFilter("all");
             setSelectedKey(key);
             setOrderFor(null);
+            setSheetOpen(true);
           },
           label: `Rak ${tenant.name}. ${v.tasks.length} barang bertanda tugas, nomor sesuai daftar kerja.`,
         }}
@@ -189,7 +205,7 @@ export function TodayScreen() {
                   Daftar kerja
                 </h2>
                 <KindFilter view={v} filter={filter} onFilter={(f) => (setFilter(f), setOrderFor(null), setSelectedKey(null))} />
-                <span className="ml-auto text-[13px] text-muted tabular">
+                <span className="text-[13px] text-muted tabular sm:ml-auto">
                   Nilai stok {formatRupiahShort(v.stockValue)}, {formatNumber(v.products.length)} produk
                 </span>
               </div>
@@ -206,12 +222,13 @@ export function TodayScreen() {
                       onSelect={() => {
                         setSelectedKey(task.key);
                         setOrderFor(null);
+                        setSheetOpen(true);
                       }}
                     />
                   ))}
                 </AnimatePresence>
                 {Array.from({ length: tasks.length > PAGE_SIZE ? PAGE_SIZE - shown.length : 0 }, (_, i) => (
-                  <li key={`pad-${i}`} aria-hidden className="h-[92px] border-b border-line-soft" />
+                  <li key={`pad-${i}`} aria-hidden className="h-[118px] border-b border-line-soft sm:h-[92px]" />
                 ))}
               </ol>
               <Pager
@@ -225,7 +242,24 @@ export function TodayScreen() {
               />
             </section>
 
-            <aside className="lg:sticky lg:top-[84px]">
+            {sheetOpen ? (
+              <button type="button" aria-label="Tutup panel tugas" onClick={() => setSheetOpen(false)} className="fixed inset-0 z-40 bg-ink/45 lg:hidden" />
+            ) : null}
+            <aside
+              aria-label="Panel tugas"
+              className={cx(
+                "lg:sticky lg:top-[84px]",
+                "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:max-h-[90dvh] max-lg:overflow-y-auto max-lg:rounded-t-[10px] max-lg:bg-sheet max-lg:pb-[env(safe-area-inset-bottom)] max-lg:shadow-[0_-18px_40px_-18px_#0a1f1b80]",
+                !sheetOpen && "max-lg:hidden",
+              )}
+            >
+              <div className="sticky top-0 z-10 flex items-center justify-between bg-sheet px-5 pb-1 pt-2.5 lg:hidden">
+                <span aria-hidden className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-[2px] bg-ink/20" />
+                <span className="pt-3 text-[13px] font-semibold text-muted">Tugas {selectedIndex + 1} dari {v.tasks.length}</span>
+                <button type="button" onClick={() => setSheetOpen(false)} className="mt-2 flex h-11 items-center px-2 text-[14px] font-semibold text-teal">
+                  Tutup
+                </button>
+              </div>
               <AnimatePresence mode="wait" initial={false}>
                 {selected && orderFor !== null ? (
                   <OrderPanel
@@ -235,6 +269,7 @@ export function TodayScreen() {
                     senderName={firstName}
                     onClose={() => setOrderFor(null)}
                     onSent={(number, orderId) => {
+                      setSheetOpen(false);
                       setOrderFor(null);
                       notify(`${number} tercatat terkirim. Stok bertambah saat barang diterima.`, () =>
                         mutate(tenant.id, (tx) => cancelOrder(tx, orderId)),
@@ -282,7 +317,7 @@ function KindFilter({ view, filter, onFilter }: { view: TodayView; filter: Filte
             disabled={it.count === 0}
             onClick={() => onFilter(active && it.key !== "all" ? "all" : it.key)}
             className={cx(
-              "flex h-9 items-center gap-1.5 border-b-2 px-2 text-[13.5px] transition-colors disabled:opacity-40",
+              "flex h-11 items-center gap-1.5 border-b-2 px-2 text-[13.5px] transition-colors disabled:opacity-40 md:h-9",
               active ? "border-ink font-bold text-ink" : "border-transparent text-muted enabled:hover:text-ink",
             )}
           >
@@ -328,7 +363,7 @@ function TaskRow({
         onClick={onSelect}
         aria-current={selected ? "true" : undefined}
         className={cx(
-          "relative grid h-[92px] w-full grid-cols-[58px_minmax(0,1fr)_auto] items-center gap-4 pl-5 pr-6 text-left transition-colors duration-150",
+          "relative grid h-[118px] w-full grid-cols-[50px_minmax(0,1fr)] items-center gap-x-3 pl-4 pr-4 text-left transition-colors duration-150 sm:h-[92px] sm:grid-cols-[58px_minmax(0,1fr)_auto] sm:gap-4 sm:pl-5 sm:pr-6",
           selected ? "bg-[#f6efe1]" : "hover:bg-paper/50",
         )}
       >
@@ -351,10 +386,14 @@ function TaskRow({
               {due.text}
             </span>
           </span>
-          <span className="mt-1 block truncate font-display text-[19px] font-bold leading-6">{task.title}</span>
+          <span className="mt-1 block truncate font-display text-[17px] font-bold leading-6 sm:text-[19px]">{task.title}</span>
           <span className="mt-0.5 block truncate text-[13.5px] text-muted">{task.detail}</span>
+          <span className="mt-1 flex items-baseline gap-1.5 sm:hidden">
+            <span className="font-display text-[18px] font-bold tabular">{amount}</span>
+            <span className="truncate text-[12px] text-muted">{rest.join(" ")}</span>
+          </span>
         </span>
-        <span className="text-right">
+        <span className="hidden text-right sm:block">
           <span className="block font-display text-[22px] font-bold leading-7 tabular">{amount}</span>
           <span className="block text-[12px] text-muted">{rest.join(" ")}</span>
         </span>
@@ -536,7 +575,7 @@ function TaskPanel({
           )}
           {canWrite ? (
             <Button variant="ghost" size="sm" className="w-full" onClick={onSnooze}>
-              Tunda sampai besok <Kbd className="ml-1">T</Kbd>
+              Tunda sampai besok <Kbd className="ml-1 max-md:hidden">T</Kbd>
             </Button>
           ) : null}
         </div>
@@ -834,7 +873,7 @@ function TodaySkeleton() {
             <Skeleton className="h-6 w-72" />
           </div>
           {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="flex h-[92px] items-center gap-4 border-t border-line-soft px-5">
+            <div key={i} className="flex h-[118px] items-center gap-4 border-t border-line-soft px-4 sm:h-[92px] sm:px-5">
               <Skeleton className="h-[44px] w-[46px]" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-3.5 w-32" />

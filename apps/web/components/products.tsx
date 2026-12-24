@@ -121,7 +121,7 @@ export function ProductsScreen() {
                   aria-pressed={active}
                   onClick={() => (setStatus(s), setPage(0))}
                   className={cx(
-                    "flex h-10 items-center gap-1.5 border-b-2 px-2.5 text-[14px] transition-colors duration-150",
+                    "flex h-11 items-center gap-1.5 border-b-2 px-2.5 text-[14px] transition-colors duration-150 md:h-10",
                     active ? "border-ink font-bold text-ink" : "border-transparent text-muted hover:text-ink",
                   )}
                 >
@@ -134,7 +134,7 @@ export function ProductsScreen() {
             })}
           </div>
 
-          <label className="ml-auto flex h-11 w-[340px] items-center gap-2.5 rounded-xs border border-ink/30 bg-sheet px-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brass">
+          <label className="flex h-11 w-full items-center md:ml-auto md:w-[340px] gap-2.5 rounded-xs border border-ink/30 bg-sheet px-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brass">
             <Search aria-hidden size={16} strokeWidth={2.25} className="text-muted" />
             <span className="sr-only">Cari produk</span>
             <input
@@ -150,12 +150,61 @@ export function ProductsScreen() {
                 <X size={16} strokeWidth={2.5} />
               </button>
             ) : (
-              <Kbd>/</Kbd>
+              <Kbd className="max-md:hidden">/</Kbd>
             )}
           </label>
         </div>
 
-        <div role="table" aria-label="Daftar produk" aria-rowcount={rows.length} className="sheet mt-4 overflow-x-auto text-[13.5px]">
+        {/* Phones: one card per product, same five-per-page paging as the table. */}
+        <div className="sheet mt-4 overflow-hidden md:hidden">
+          {rows.length === 0 ? (
+            <div className="p-5">
+              <EmptyState
+                title="Tidak ada produk yang cocok"
+                body={query ? `Tidak ada nama, SKU, atau barcode yang mengandung “${query}”.` : "Tidak ada produk dengan status ini."}
+              />
+            </div>
+          ) : (
+            <ul aria-label="Daftar produk">
+              {shown.map((p) => (
+                <li key={p.id} className="border-b border-line-soft">
+                  <button type="button" onClick={() => setOpenId(p.id)} className="flex h-[112px] w-full items-center gap-3 px-4 text-left active:bg-paper/60">
+                    <CartonGauge product={{ onHand: p.onHand, daysLeft: p.forecast.daysLeft }} className="shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15.5px] font-bold">{p.name}</span>
+                      <span className="block truncate font-mono text-[11px] text-muted">
+                        {p.sku}
+                        <span className="font-sans">, {p.categoryName}</span>
+                      </span>
+                      <span className="mt-1.5 flex items-center justify-between gap-3">
+                        <DaysLeft product={p} />
+                        <ReorderBy product={p} today={v.today} />
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right">
+                      <span className={cx("block font-display text-[18px] font-bold tabular", p.onHand <= 0 && "text-rust")}>{formatNumber(p.onHand)}</span>
+                      <span className="block text-[12px] text-muted">{p.baseUnit}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+              {Array.from({ length: rows.length > PAGE_SIZE ? PAGE_SIZE - shown.length : 0 }, (_, i) => (
+                <li key={`pad-${i}`} aria-hidden className="h-[112px] border-b border-line-soft" />
+              ))}
+            </ul>
+          )}
+          {rows.length > 0 ? (
+            <>
+              <div className="flex items-baseline justify-between gap-3 bg-paper/50 px-4 py-3">
+                <span className="text-[13px] text-muted">Nilai stok {rows.length} produk</span>
+                <span className="font-display text-[19px] font-bold tabular">{formatRupiah(shownValue)}</span>
+              </div>
+              <Pager page={safePage} total={rows.length} noun="produk" onPage={setPage} />
+            </>
+          ) : null}
+        </div>
+
+        <div role="table" aria-label="Daftar produk" aria-rowcount={rows.length} className="sheet mt-4 hidden overflow-x-auto text-[13.5px] md:block">
           <div className="min-w-[880px]">
             <div role="row" className={cx("grid h-11 items-center border-b border-line bg-paper/60 px-5", GRID_CLASS)} style={GRID_STYLE}>
               {COLUMNS.map((c, i) => {
@@ -298,7 +347,7 @@ function ReorderBy({ product, today }: { product: ProductRow; today: string }) {
   const days = daysBetween(today, by);
   if (days < 0) return <span className="stamp text-rust">Lewat {-days} hari</span>;
   if (days === 0) return <span className="stamp text-rust">Hari ini</span>;
-  return <span className="tabular text-muted">{formatDate(by)}</span>;
+  return <span className="whitespace-nowrap tabular text-muted">{formatDate(by)}</span>;
 }
 
 interface TraceRow {
@@ -355,9 +404,13 @@ function LedgerDrawer({ product, onClose }: { product: ProductRow; onClose: () =
 
   useEffect(() => {
     closeRef.current?.focus();
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
   }, [onClose]);
 
   const f = product.forecast;
@@ -380,9 +433,9 @@ function LedgerDrawer({ product, onClose }: { product: ProductRow; onClose: () =
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: 40, opacity: 0 }}
         transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-        className="fixed bottom-4 right-4 top-4 z-40 flex w-[600px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-sm bg-receipt shadow-[0_24px_60px_-20px_#0a1f1b99]"
+        className="fixed bottom-4 right-4 top-4 z-40 flex w-[600px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-sm bg-receipt shadow-[0_24px_60px_-20px_#0a1f1b99] max-md:inset-x-0 max-md:bottom-0 max-md:top-[6dvh] max-md:w-full max-md:max-w-none max-md:rounded-b-none max-md:pb-[env(safe-area-inset-bottom)]"
       >
-        <header className="wall px-6 pb-5 pt-5 text-cream">
+        <header className="wall px-5 pb-5 pt-5 text-cream sm:px-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="font-hand text-[18px] font-bold text-price">Kartu stok {product.sku}</p>
@@ -395,14 +448,14 @@ function LedgerDrawer({ product, onClose }: { product: ProductRow; onClose: () =
               type="button"
               onClick={onClose}
               aria-label="Tutup kartu stok"
-              className="rounded-xs border border-cream/40 p-1.5 text-cream hover:bg-white/10"
+              className="flex size-11 items-center justify-center rounded-xs border border-cream/40 text-cream hover:bg-white/10"
             >
               <X size={18} strokeWidth={2.5} />
             </button>
           </div>
         </header>
 
-        <dl className="grid grid-cols-4 divide-x divide-line border-b border-line">
+        <dl className="grid grid-cols-2 border-b border-line sm:grid-cols-4 sm:divide-x sm:divide-line [&>div]:max-sm:border-b [&>div]:max-sm:border-line-soft">
           <DrawerStat label="Stok sekarang" value={`${formatNumber(product.onHand)} ${product.baseUnit}`} strong />
           <DrawerStat label="Terjual / hari" value={formatNumber(f.avgDailyDemand)} />
           <DrawerStat label="Sisa hari" value={f.daysLeft === null ? "—" : formatNumber(f.daysLeft)} />
@@ -416,7 +469,7 @@ function LedgerDrawer({ product, onClose }: { product: ProductRow; onClose: () =
         </p>
 
         <div className="flex flex-1 flex-col overflow-y-auto">
-          <div className="sticky top-0 grid grid-cols-[96px_1fr_76px_76px] border-b border-ink/40 bg-receipt px-6 py-2 text-[12.5px] font-semibold text-muted">
+          <div className="sticky top-0 grid grid-cols-[56px_1fr_52px_52px] border-b border-ink/40 bg-receipt px-4 sm:grid-cols-[96px_1fr_76px_76px] sm:px-6 py-2 text-[12.5px] font-semibold text-muted">
             <span>Tanggal</span>
             <span>Mutasi</span>
             <span className="text-right">Jumlah</span>
@@ -441,9 +494,12 @@ function LedgerDrawer({ product, onClose }: { product: ProductRow; onClose: () =
                 return (
                   <li
                     key={r.id}
-                    className="grid h-[64px] grid-cols-[96px_1fr_76px_76px] items-center border-b border-dashed border-[#d9d1bd] px-6 text-[13.5px]"
+                    className="grid h-[64px] grid-cols-[56px_1fr_52px_52px] items-center border-b border-dashed border-[#d9d1bd] px-4 text-[13.5px] sm:grid-cols-[96px_1fr_76px_76px] sm:px-6"
                   >
-                    <span className="font-mono text-[11.5px] text-muted">{formatDate(r.occurred_at.slice(0, 10))}</span>
+                    <span className="font-mono text-[11.5px] text-muted">
+                      <span className="sm:hidden">{formatDate(r.occurred_at.slice(0, 10)).replace(/ \d{4}$/, "")}</span>
+                      <span className="max-sm:hidden">{formatDate(r.occurred_at.slice(0, 10))}</span>
+                    </span>
                     <span className="min-w-0 pr-3">
                       <span className={cx("stamp scale-95 origin-left", kind.tone)}>{kind.label}</span>
                       <span className="mt-0.5 block truncate text-[12px] text-muted">
