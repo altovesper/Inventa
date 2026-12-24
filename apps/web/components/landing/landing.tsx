@@ -1,41 +1,41 @@
-import { type TaskKind, formatDate, formatNumber, formatRupiah } from "@inventa/domain";
-import { ArrowRight, ArrowUpRight, Check, Mail, Monitor, Smartphone } from "lucide-react";
+import { type TaskKind, formatDate, formatNumber, formatRupiah, weekdayName } from "@inventa/domain";
+import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LandingData } from "@/lib/landing-data";
-import { InventaMark, ScriptaLogo, buttonClass, cx } from "../ui";
+import { ShelfScene } from "../shelf-scene";
+import { InventaMark, ScriptaLogo, cx } from "../ui";
 import { ForecastDemo } from "./forecast-demo";
 
-const KIND: Record<TaskKind, { label: string; text: string; bar: string }> = {
-  reorder: { label: "Pesan ulang", text: "text-rust", bar: "bg-rust" },
-  expiry: { label: "Kedaluwarsa", text: "text-ochre", bar: "bg-ochre" },
-  recount: { label: "Periksa stok", text: "text-slate", bar: "bg-slate" },
+const KIND: Record<TaskKind, { label: string; text: string }> = {
+  reorder: { label: "Pesan ulang", text: "text-rust" },
+  expiry: { label: "Kedaluwarsa", text: "text-ochre" },
+  recount: { label: "Periksa stok", text: "text-slate" },
 };
 
-const WRAP = "mx-auto w-full max-w-[1240px] px-8";
+// Uses the width of the screen: the copy grows with it, the shelf runs edge to edge.
+const WRAP = "mx-auto w-full max-w-[1680px] px-[clamp(20px,4.4vw,80px)]";
 
 export function Landing({ data }: { data: LandingData }) {
   return (
     <div className="min-h-dvh">
-      <a href="#isi" className="btn absolute -top-14 left-3 z-50 h-10 bg-brass px-4 text-ink focus:top-3">
+      <a href="#isi" className="btn absolute -top-14 left-3 z-50 h-10 bg-price px-4 text-ink focus:top-3">
         Lompat ke isi
       </a>
-      <Header />
+      <Hero data={data} />
       <main id="isi">
-        <Hero data={data} />
-        <StatStrip data={data} />
         <TwoApps />
         <Features data={data} />
         <Proof data={data} />
-        <HowItWorks />
+        <HowItWorks data={data} />
         <Closing />
       </main>
-      <footer className="border-t-[1.5px] border-ink/15">
+      <footer className="border-t border-ink/10">
         <div className={cx(WRAP, "flex h-16 items-center gap-3 text-[13px] text-muted")}>
           <ScriptaLogo size={22} tone="ink" />
           <span>
-            Inventa adalah proyek <strong className="text-ink">SCRIPTA Team</strong>.
+            Inventa adalah proyek contoh <strong className="text-ink">SCRIPTA Team</strong>. Usaha dan datanya fiktif.
           </span>
           <a href="https://scripta.web.id" target="_blank" rel="noopener noreferrer" className="ml-auto underline underline-offset-2 hover:text-ink">
             scripta.web.id
@@ -46,352 +46,405 @@ export function Landing({ data }: { data: LandingData }) {
   );
 }
 
-function Header() {
+const NAV: [string, string][] = [
+  ["#web-dan-mobile", "Web dan mobile"],
+  ["#fitur", "Fitur"],
+  ["#coba", "Coba hitung"],
+  ["#cara-kerja", "Cara kerja"],
+];
+
+function Hero({ data }: { data: LandingData }) {
+  const top = data.tasks.slice(0, 4);
+  const rest = data.tasks.slice(4);
+  const restImpact = rest.reduce((s, t) => s + t.impact, 0);
   return (
-    <header className="sticky top-0 z-20">
-      <div className="bg-pine text-sheet">
-        <div className={cx(WRAP, "flex h-16 items-center gap-8")}>
-          <Link href="/" className="flex items-center gap-3">
-            <InventaMark size={34} />
-            <span className="font-display text-[22px] font-semibold">Inventa</span>
-          </Link>
-          <nav aria-label="Bagian halaman" className="flex gap-1 text-[14px] font-semibold text-sheet/85">
-            {[
-              ["#web-dan-mobile", "Web dan mobile"],
-              ["#fitur", "Fitur"],
-              ["#coba", "Coba hitung"],
-              ["#cara-kerja", "Cara kerja"],
-            ].map(([href, label]) => (
-              <a key={href} href={href} className="rounded-sm px-3 py-2 hover:bg-white/10 hover:text-sheet">
-                {label}
-              </a>
-            ))}
-          </nav>
-          <Link href="/app" className={buttonClass("secondary", "md", "ml-auto border-sheet bg-sheet hover:bg-paper")}>
-            Buka aplikasi <ArrowRight aria-hidden size={16} strokeWidth={2.5} />
-          </Link>
+    <header className="wall relative overflow-hidden">
+      <div className={cx(WRAP, "relative z-10 flex h-[72px] items-center gap-6")}>
+        <Link href="/" className="flex items-center gap-2.5">
+          <InventaMark size={32} />
+          <span className="font-display text-[23px] font-semibold text-cream">Inventa</span>
+          <span className="ml-1 hidden text-[12.5px] text-cream-dim sm:inline">proyek contoh</span>
+        </Link>
+        <nav aria-label="Bagian halaman" className="ml-4 hidden gap-1 text-[14.5px] font-semibold lg:flex">
+          {NAV.map(([href, label]) => (
+            <a key={href} href={href} className="rounded-xs px-3 py-2 text-cream/90 hover:bg-white/10 hover:text-cream">
+              {label}
+            </a>
+          ))}
+        </nav>
+        <Link href="/app" className="btn ml-auto h-10 border-price bg-price px-4 text-[14.5px] text-ink hover:bg-[#f6d873]">
+          Buka demo <ArrowRight aria-hidden size={16} strokeWidth={2.5} />
+        </Link>
+      </div>
+
+      <div className={cx(WRAP, "relative grid gap-y-6 pt-8 lg:pt-10 min-[1600px]:grid-cols-[auto_minmax(0,1fr)] min-[1600px]:gap-x-16 min-[1600px]:pr-[calc(clamp(20px,4.4vw,80px)+380px)]")}>
+        <p className="text-[15px] text-cream-dim min-[1600px]:col-span-2">
+          Gudang belakang <strong className="font-semibold text-cream">{data.tenantName}</strong>, {weekdayName(data.today)} {formatDate(data.today)}, pukul 07.15.
+        </p>
+        <h1 className="max-w-[17.5ch] text-[clamp(40px,4.6vw,80px)] font-bold leading-[0.98] tracking-[-0.015em] text-cream min-[1600px]:text-[clamp(80px,5vw,104px)]">
+          Rak sudah tahu apa yang kurang. <span className="text-price">Inventa menuliskannya untukmu.</span>
+        </h1>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-9 min-[1600px]:flex-col min-[1600px]:items-start min-[1600px]:self-end min-[1600px]:pb-3">
+          <p className="max-w-[54ch] text-[17px] leading-[1.6] text-[#dfe6e1] lg:pr-[300px] xl:pr-0">
+            Dari mutasi stok tiga bulan, Inventa menggantungkan catatan di rak: barang yang harus dipesan, batch yang harus keluar
+            duluan, dan berapa Rupiah taruhannya kalau dibiarkan.
+          </p>
+          <div className="flex shrink-0 gap-3">
+            <Link href="/app" className="btn h-12 border-price bg-price px-5 text-[15.5px] text-ink hover:bg-[#f6d873]">
+              Buka demo <ArrowRight aria-hidden size={17} strokeWidth={2.5} />
+            </Link>
+            <a href="#cara-kerja" className="btn h-12 border-cream/50 px-5 text-[15.5px] text-cream hover:bg-white/10">
+              Lihat cara kerjanya
+            </a>
+          </div>
         </div>
       </div>
-      <div className="barcode" aria-hidden />
+
+      {/* The morning receipt, spiked on a nail at the top right. */}
+      <div className="absolute right-[clamp(20px,4.4vw,80px)] top-[92px] z-10 hidden w-[292px] md:block xl:top-[100px]">
+        <span aria-hidden className="absolute -top-9 left-1/2 z-20 h-[70px] w-1 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#d5dcd8] to-[#7f8c86]" />
+        <div className="receipt receipt-print relative rotate-[2.2deg] px-[22px] pb-8 pt-7 font-mono text-[12.5px] leading-[1.6] drop-shadow-[0_12px_14px_rgba(0,0,0,0.3)]">
+          <span aria-hidden className="absolute left-1/2 top-3 size-2 -translate-x-1/2 rounded-full bg-wall" />
+          <p className="mt-1 text-center text-[13px] font-bold">CATATAN PAGI</p>
+          <p className="text-center text-[#5b625d]">
+            {data.tenantName}
+            <br />
+            {formatDate(data.today, { weekday: true })} 07.15
+          </p>
+          <hr className="my-2.5 border-0 border-t-[1.5px] border-dashed border-[#9aa39e]" />
+          {top.map((t, i) => (
+            <p key={t.key} className="flex justify-between gap-3">
+              <span className="truncate">
+                {i + 1} {shortTitle(t.title)}
+              </span>
+              <span className="tabular">{formatNumber(t.impact)}</span>
+            </p>
+          ))}
+          {rest.length > 0 ? (
+            <p className="flex justify-between gap-3">
+              <span>+ {rest.length} hal lain</span>
+              <span className="tabular">{formatNumber(restImpact)}</span>
+            </p>
+          ) : null}
+          <hr className="my-2.5 border-0 border-t-[1.5px] border-dashed border-[#9aa39e]" />
+          <p className="flex justify-between text-[15px] font-bold">
+            <span>TARUHAN</span>
+            <span className="tabular">{formatRupiah(data.totalImpact)}</span>
+          </p>
+          <p className="mt-2 -rotate-3 font-hand text-[18px] font-bold text-rust">{data.tasks.length} hal, mulai dari no. 1</p>
+        </div>
+      </div>
+
+      <div className="no-scrollbar mt-8 overflow-x-auto overflow-y-hidden overscroll-x-contain">
+        <ShelfScene
+          variant="hero"
+          products={data.shelf.products}
+          tasks={data.shelf.tasks}
+          label={`Rak gudang ${data.tenantName}. Catatan tugas tergantung di bawah barangnya: ${data.tasks
+            .slice(0, 4)
+            .map((t, i) => `${i + 1}. ${t.title}`)
+            .join("; ")}.`}
+          className="min-w-[900px]"
+        />
+      </div>
     </header>
   );
 }
 
-function Hero({ data }: { data: LandingData }) {
-  return (
-    <section className={cx(WRAP, "grid grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] items-center gap-14 pb-20 pt-16")}>
-      <div>
-        <p className="eyebrow">Aplikasi stok untuk toko, kafe, dan apotek</p>
-        <h1 className="mt-5 text-[52px] font-bold leading-[1.04] tracking-[-0.02em]">
-          Buka aplikasi, langsung tahu apa yang harus dikerjakan hari ini.
-        </h1>
-        <p className="mt-6 max-w-[540px] text-[17px] leading-[29px] text-muted">
-          Aplikasi stok biasa hanya menampilkan angka. Inventa membaca angka itu untukmu: barang mana yang harus dipesan, batch mana
-          yang harus ditarik, dan rak mana yang perlu dihitung ulang, diurutkan dari kerugian Rupiah terbesar.
-        </p>
-        <div className="mt-8 flex gap-3">
-          <Link href="/app" className={buttonClass("primary", "lg")}>
-            Buka aplikasi <ArrowRight aria-hidden size={17} strokeWidth={2.5} />
-          </Link>
-          <a href="#cara-kerja" className={buttonClass("secondary", "lg")}>
-            Lihat cara kerjanya
-          </a>
-        </div>
-        <p className="mt-5 text-[13px] leading-5 text-muted">
-          Tanpa akun dan tanpa server. Postgres berjalan langsung di browsermu dengan tiga usaha: toko, kafe, dan apotek.
-        </p>
-      </div>
-      <AppSnapshot data={data} />
-    </section>
-  );
+function shortTitle(title: string) {
+  return title.replace(/^(Pesan|Keluarkan|Hitung ulang|Tarik|Catat keluar)\s+(\d+[\d,.]*\s+\S+\s+)?/i, "").replace(/ batch .*/, ", batch");
 }
 
-/** A still of the Hari ini screen, rendered from the same numbers the demo computes. */
-function AppSnapshot({ data }: { data: LandingData }) {
+function SectionHead({ title, children, light }: { title: string; children?: ReactNode; light?: boolean }) {
   return (
-    <figure>
-      <div className="sheet overflow-hidden">
-        <div className="flex h-9 items-center gap-2 bg-pine px-4 text-sheet">
-          <InventaMark size={18} />
-          <span className="text-[12.5px] font-semibold">Hari ini</span>
-          <span className="text-[12px] text-sheet/60">· {data.tenantName}</span>
-          <span className="ml-auto font-mono text-[11px] text-sheet/70">{formatDate(data.today, { weekday: true })}</span>
-        </div>
-        <div className="h-[3px] bg-brass" />
-        <div className="flex items-end justify-between border-b-[1.5px] border-ink/15 px-5 pb-4 pt-5">
-          <div>
-            <p className="font-display text-[26px] font-bold leading-7">{data.tasks.length} hal perlu diurus</p>
-            <p className="mt-1 text-[13px] text-muted">Urut dampak Rupiah</p>
-          </div>
-          <div className="text-right">
-            <p className="label-mono">Dipertaruhkan</p>
-            <p className="font-display text-[24px] font-bold tabular">{formatRupiah(data.totalImpact)}</p>
-          </div>
-        </div>
-        <ol>
-          {data.tasks.slice(0, 4).map((t, i) => {
-            const [amount, ...rest] = t.impactLabel.split(" ");
-            return (
-              <li
-                key={t.key}
-                className={cx(
-                  "relative grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-3 border-b-[1.5px] border-ink/10 px-5 py-3 last:border-b-0",
-                  i === 0 && "bg-teal-soft/70",
-                )}
-              >
-                {i === 0 ? <span aria-hidden className={cx("absolute inset-y-0 left-0 w-1", KIND[t.kind].bar)} /> : null}
-                <span
-                  className={cx(
-                    "flex size-7 items-center justify-center rounded-xs border-[1.5px] border-ink font-mono text-[11px]",
-                    i === 0 ? "bg-ink text-sheet" : "bg-sheet",
-                  )}
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="min-w-0">
-                  <span className={cx("stamp", KIND[t.kind].text)}>{KIND[t.kind].label}</span>
-                  <span className="mt-1 block truncate font-display text-[16px] font-bold leading-5">{t.title}</span>
-                </span>
-                <span className="text-right">
-                  <span className="block font-display text-[17px] font-bold tabular">{amount}</span>
-                  <span className="block text-[11px] text-muted">{rest.join(" ")}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-      <figcaption className="mt-3 text-[12.5px] text-muted">
-        Dihitung dari data {data.tenantName} saat halaman ini dibuat, bukan gambar rekaan.
-      </figcaption>
-    </figure>
-  );
-}
-
-function StatStrip({ data }: { data: LandingData }) {
-  const stats: [string, string][] = [
-    [String(data.counts.tenants), "usaha contoh dengan data terpisah"],
-    [formatNumber(data.counts.products), "produk di toko, kafe, dan apotek"],
-    [formatNumber(data.counts.movements), `mutasi stok selama ${data.counts.historyDays} hari`],
-    [`${data.isolation.passed}/${data.isolation.total}`, "uji isolasi antar-usaha lulus"],
-  ];
-  return (
-    <section aria-label="Angka dari data aplikasi" className="border-y-[1.5px] border-ink bg-pine text-sheet">
-      <dl className={cx(WRAP, "grid grid-cols-4 divide-x-[1.5px] divide-sheet/15")}>
-        {stats.map(([value, label]) => (
-          <div key={label} className="flex items-center gap-4 px-6 py-7 first:pl-0">
-            <dd className="font-display text-[44px] font-bold leading-none text-brass tabular">{value}</dd>
-            <dt className="max-w-[150px] text-[13.5px] leading-[18px] text-sheet/85">{label}</dt>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-function SectionHead({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
-  return (
-    <div className="max-w-[720px]">
-      <p className="eyebrow">{eyebrow}</p>
-      <h2 className="mt-4 text-[42px] font-bold leading-[1.06] tracking-[-0.015em]">{title}</h2>
-      {children ? <p className="mt-4 text-[16.5px] leading-7 text-muted">{children}</p> : null}
+    <div className="max-w-[760px]">
+      <h2 className={cx("text-[clamp(32px,3vw,48px)] font-bold leading-[1.04] tracking-[-0.015em]", light && "text-cream")}>{title}</h2>
+      {children ? <p className={cx("mt-4 text-[17px] leading-7", light ? "text-cream-dim" : "text-muted")}>{children}</p> : null}
     </div>
   );
 }
 
-function Feature({ n, title, body, points, children }: { n: string; title: string; body: string; points: string[]; children: ReactNode }) {
+const SHOTS = [
+  { src: "/shots/mobile-hari-ini.webp", title: "Hari ini", body: "Tugas yang sama dengan web, urut nilai Rupiah." },
+  { src: "/shots/mobile-terima-barang.webp", title: "Terima barang", body: "Centang barang yang datang, stok bertambah." },
+  { src: "/shots/mobile-opname.webp", title: "Opname", body: "Hitung buta dengan pemindai barcode." },
+];
+
+function TwoApps() {
   return (
-    <div className="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] items-center gap-16 border-t-[1.5px] border-ink/15 py-14">
-      <div>
-        <p className="font-mono text-[13px] text-teal">{n}</p>
-        <h3 className="mt-2 text-[30px] font-bold leading-9">{title}</h3>
-        <p className="mt-3 text-[16px] leading-7 text-muted">{body}</p>
-        <ul className="mt-5 space-y-2.5">
-          {points.map((p) => (
-            <li key={p} className="flex gap-2.5 text-[14.5px] leading-6">
-              <Check aria-hidden size={18} strokeWidth={2.5} className="mt-[3px] shrink-0 text-teal" />
-              {p}
+    <section id="web-dan-mobile" className={cx(WRAP, "scroll-mt-6 pt-24")}>
+      <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] xl:items-end">
+        <SectionHead title="Pemilik di meja, staf di gudang.">
+          Dua aplikasi membaca buku stok yang sama. Web untuk memutuskan, ponsel untuk mencatat. Istilah, status, dan warnanya sama
+          persis, jadi tidak ada yang perlu belajar dua kali.
+        </SectionHead>
+        <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+          <div className="border-t-2 border-ink pt-4">
+            <dt className="font-display text-[21px] font-bold">Di meja kasir: aplikasi web</dt>
+            <dd className="mt-2 text-[15px] leading-6 text-muted">
+              Koh Hendra membuka laptop malam hari. Daftar kerja, stok dan sisa hari, kartu stok, dan draf pesanan WhatsApp ke
+              pemasok.
+            </dd>
+          </div>
+          <div className="border-t-2 border-ink pt-4">
+            <dt className="font-display text-[21px] font-bold">Di gudang: aplikasi mobile</dt>
+            <dd className="mt-2 text-[15px] leading-6 text-muted">
+              Rina memegang ponsel dengan satu tangan. Terima barang, catat keluar dengan alasan, dan opname dengan kamera, tetap jalan
+              tanpa sinyal.
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
+        <figure>
+          <div className="overflow-hidden rounded-[6px] bg-wall p-2 shadow-[0_24px_40px_-30px_#10231f]">
+            <Image
+              src="/shots/web-hari-ini.png"
+              alt="Layar Hari ini di aplikasi web Inventa untuk Kafe Teduh"
+              width={1440}
+              height={900}
+              className="h-auto w-full rounded-[3px]"
+            />
+          </div>
+          <figcaption className="mt-3 text-[13.5px] text-muted">Aplikasi web, layar Hari ini untuk Kafe Teduh, 1440 px.</figcaption>
+        </figure>
+        <ul className="grid grid-cols-3 gap-4">
+          {SHOTS.map((shot) => (
+            <li key={shot.src}>
+              <div className="overflow-hidden rounded-[22px] bg-ink p-[5px]">
+                <Image src={shot.src} alt={`Layar ${shot.title} di aplikasi mobile Inventa`} width={540} height={1200} className="h-auto w-full rounded-[17px]" />
+              </div>
+              <p className="mt-3 text-[15px] font-bold">{shot.title}</p>
+              <p className="mt-0.5 text-[13px] leading-5 text-muted">{shot.body}</p>
             </li>
           ))}
         </ul>
       </div>
-      <div>{children}</div>
+    </section>
+  );
+}
+
+function Feature({ n, title, body, children, flip }: { n: string; title: string; body: ReactNode; children: ReactNode; flip?: boolean }) {
+  return (
+    <div className={cx("grid items-center gap-12 border-t border-ink/12 py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:gap-20", flip && "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]")}>
+      <div className={cx(flip && "lg:order-2")}>
+        <p aria-hidden className="font-hand text-[54px] font-bold leading-none text-rust">
+          {n}
+        </p>
+        <h3 className="mt-2 text-[clamp(26px,2.2vw,34px)] font-bold leading-[1.1]">{title}</h3>
+        <div className="mt-4 max-w-[52ch] space-y-3 text-[16px] leading-7 text-muted">{body}</div>
+      </div>
+      <div className={cx(flip && "lg:order-1")}>{children}</div>
     </div>
   );
 }
 
 function Features({ data }: { data: LandingData }) {
   return (
-    <section id="fitur" className={cx(WRAP, "scroll-mt-24 pt-24")}>
-      <SectionHead eyebrow="Yang bisa dilakukan" title="Tiga pekerjaan harian yang dibuat lebih cepat.">
+    <section id="fitur" className={cx(WRAP, "scroll-mt-6 pt-28")}>
+      <SectionHead title="Tiga pekerjaan pagi yang dibuat cepat.">
         Inventa tidak berusaha punya fitur paling banyak. Ia mengerjakan tiga hal yang paling sering ditunda pemilik usaha kecil, dan
         mengerjakannya dengan teliti.
       </SectionHead>
 
-      <div className="mt-12">
+      <div className="mt-14">
         <Feature
-          n="01"
+          n="1"
           title="Daftar kerja harian, urut Rupiah"
-          body="Setiap pagi Inventa menyusun tugas dari stok, penjualan, dan tanggal kedaluwarsa. Yang paling mahal bila dibiarkan ada di atas, lengkap dengan alasan angkanya."
-          points={[
-            "Pesan ulang dihitung dari kecepatan jual, waktu tunggu pemasok, dan cadangan.",
-            "Batch yang akan kedaluwarsa muncul sebelum terlambat, dengan jumlah yang diperkirakan tidak terjual.",
-            "Selisih opname yang berulang memicu tugas hitung ulang.",
-          ]}
+          body={
+            <>
+              <p>
+                Setiap pagi Inventa menyusun tugas dari stok, penjualan, dan tanggal kedaluwarsa. Yang paling mahal bila dibiarkan ada di
+                atas, lengkap dengan alasan angkanya.
+              </p>
+              <p>Pesan ulang dihitung dari kecepatan jual, waktu tunggu pemasok, dan cadangan. Selisih opname yang berulang memicu hitung ulang.</p>
+            </>
+          }
         >
           <div className="sheet overflow-hidden">
-            <div className="flex items-center justify-between border-b-[1.5px] border-ink bg-teal-soft px-5 py-2.5">
-              <span className="label-mono text-ink">Rekap hari ini</span>
-              <span className="font-mono text-[11px] text-muted">{data.tenantName}</span>
+            <div className="flex items-baseline justify-between px-6 pb-3 pt-5">
+              <p className="font-display text-[21px] font-bold">Daftar kerja {data.tenantName}</p>
+              <p className="text-[13px] text-muted">{formatDate(data.today, { weekday: true })}</p>
             </div>
-            <div className="px-5 py-2">
-              {data.byKind.map((row) => (
-                <div key={row.kind} className="flex items-baseline gap-2 py-2">
-                  <span aria-hidden className={cx("size-2.5 rounded-[2px]", KIND[row.kind].bar)} />
-                  <span className="text-[14.5px]">
-                    {KIND[row.kind].label} <span className="font-mono text-[12px] text-muted">×{row.count}</span>
+            <ol>
+              {data.tasks.slice(0, 5).map((t, i) => (
+                <li key={t.key} className="grid h-[68px] grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-4 border-t border-line-soft px-6">
+                  <span aria-hidden className={cx("font-hand text-[24px] font-bold", i === 0 ? "text-rust" : "text-ink")}>
+                    {i + 1}
                   </span>
-                  <span aria-hidden className="mx-1 flex-1 translate-y-[-4px] border-b-2 border-dotted border-ink/25" />
-                  <span className="font-mono text-[14px] tabular">{formatRupiah(row.impact)}</span>
-                </div>
+                  <span className="min-w-0">
+                    <span className={cx("stamp", KIND[t.kind].text)}>{KIND[t.kind].label}</span>
+                    <span className="block truncate font-display text-[17px] font-bold leading-6">{t.title}</span>
+                  </span>
+                  <span className="font-display text-[19px] font-bold tabular">{formatRupiah(t.impact)}</span>
+                </li>
               ))}
-            </div>
-            <div className="mx-5 flex items-baseline justify-between border-t-[1.5px] border-ink py-3.5">
-              <span className="font-bold">Dipertaruhkan hari ini</span>
+            </ol>
+            <div className="flex items-baseline justify-between border-t-2 border-ink px-6 py-4">
+              <span className="font-bold">Taruhan hari ini</span>
               <span className="font-display text-[28px] font-bold tabular">{formatRupiah(data.totalImpact)}</span>
             </div>
           </div>
         </Feature>
 
         <Feature
-          n="02"
+          flip
+          n="2"
           title="Pesanan ke pemasok lewat WhatsApp"
-          body="Semua barang yang perlu dipesan dari satu pemasok digabung jadi satu pesan yang sopan dan lengkap. Satu klik membuka WhatsApp dengan draf siap kirim, dan pesanan tercatat sebagai terkirim."
-          points={[
-            "Jumlah dibulatkan ke satuan beli pemasok, misalnya dus isi 12.",
-            "Tanggal kedatangan dihitung dari waktu tunggu pemasok.",
-            "Bisa dibatalkan beberapa detik setelah tercatat.",
-          ]}
+          body={
+            <>
+              <p>
+                Semua barang yang perlu dipesan dari satu pemasok digabung jadi satu nota. Satu klik membuka WhatsApp dengan draf siap
+                kirim, dan pesanan tercatat sebagai terkirim.
+              </p>
+              <p>Jumlah dibulatkan ke satuan beli pemasok, misalnya dus isi 12, dan tanggal kedatangan dihitung dari waktu tunggunya.</p>
+            </>
+          }
         >
-          <div className="sheet overflow-hidden">
-            <div className="h-1.5 bg-teal" />
-            <div className="border-b-[1.5px] border-ink/15 bg-paper px-5 py-3">
-              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-teal">Pesanan baru · PO-2026-0042</p>
-              <p className="mt-0.5 font-display text-[21px] font-bold">{data.order.supplierName}</p>
+          <div className="grid gap-6 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] sm:items-start">
+            <div className="slip rotate-[-1.2deg] px-6 pb-6 pt-8 shadow-[0_0_0_1px_#e3dccb,0_18px_30px_-22px_#10231f80]">
+              <p className="flex justify-between font-mono text-[11.5px] font-semibold uppercase tracking-[0.05em] text-faint">
+                <span>Nota pesanan</span>
+                <span>PO-2026-0042</span>
+              </p>
+              <p className="mt-3 font-display text-[22px] font-bold leading-tight">{data.order.supplierName}</p>
+              <div className="mt-4 border-y-[1.5px] border-dashed border-[#b9b29f] py-2.5 font-mono text-[13px]">
+                {data.order.lines.map((l) => (
+                  <p key={l.name} className="flex justify-between gap-3 py-0.5">
+                    <span className="truncate">{l.name}</span>
+                    <span className="shrink-0 font-semibold">
+                      {formatNumber(l.qty)} {l.unit}
+                    </span>
+                  </p>
+                ))}
+              </div>
+              <p className="mt-3 text-[12.5px] text-muted">WhatsApp hanya membuka draf; pengguna yang menekan kirim.</p>
             </div>
-            <pre className="whitespace-pre-wrap px-5 py-4 font-sans text-[13.5px] leading-[21px]">{data.order.message}</pre>
-            <div className="border-t-[1.5px] border-ink/15 px-5 py-3 text-[12.5px] text-muted">
-              WhatsApp hanya membuka draf; pengguna yang menekan kirim.
+            <div className="rounded-[6px] bg-[#e7ddd0] p-4">
+              <p className="mb-2 text-center text-[11.5px] text-[#6b6257]">{data.order.contactName ?? data.order.supplierName}</p>
+              <pre className="ml-6 whitespace-pre-wrap rounded-[6px] rounded-tr-none bg-[#d9f2c4] px-4 py-3 font-sans text-[13.5px] leading-[21px] text-ink shadow-[0_1px_0_#b8cfa6]">
+                {data.order.message}
+              </pre>
             </div>
           </div>
         </Feature>
 
         <Feature
-          n="03"
+          n="3"
           title="Kartu stok yang bisa ditelusuri"
-          body="Angka stok tidak pernah diketik langsung. Setiap perubahan adalah mutasi yang tercatat siapa, kapan, dan alasannya; saldo dihitung dari semua mutasi. Salah catat dibetulkan dengan mutasi koreksi, bukan dihapus."
-          points={[
-            "Buku besar tambah-saja: baris mutasi tidak bisa diubah, bahkan oleh admin basis data.",
-            "Barang keluar mengikuti FEFO: yang kedaluwarsa lebih dulu, keluar lebih dulu.",
-            "Klik produk mana pun untuk melihat asal angkanya.",
-          ]}
-        >
-          <div className="sheet overflow-hidden">
-            <div className="h-1.5 bg-teal" />
-            <div className="flex items-end justify-between border-b-[1.5px] border-ink/15 bg-paper px-5 py-3">
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-teal">Kartu stok · {data.trace.sku}</p>
-                <p className="mt-0.5 font-display text-[21px] font-bold">{data.trace.productName}</p>
-              </div>
-              <p className="text-[13px]">
-                Stok <strong className="font-display text-[18px] tabular">{formatNumber(data.trace.onHand)}</strong> {data.trace.unit}
+          body={
+            <>
+              <p>
+                Angka stok tidak pernah diketik langsung. Setiap perubahan adalah mutasi yang tercatat siapa, kapan, dan alasannya;
+                saldo dihitung dari semua mutasi, persis seperti kartu stok kertas di gudang.
               </p>
-            </div>
-            <table className="w-full text-[13.5px]">
-              <thead>
-                <tr className="border-b-[1.5px] border-ink bg-teal-soft">
-                  <th className="label-mono px-5 py-2 text-left font-normal">Tanggal</th>
-                  <th className="label-mono py-2 text-left font-normal">Mutasi</th>
-                  <th className="label-mono py-2 text-right font-normal">Jumlah</th>
-                  <th className="label-mono px-5 py-2 text-right font-normal">Saldo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.trace.rows.map((r, i) => (
-                  <tr key={i} className="border-b-[1.5px] border-ink/10 last:border-b-0">
-                    <td className="px-5 py-2.5 font-mono text-[12px] text-muted">{formatDate(r.date)}</td>
-                    <td className="py-2.5">{r.label}</td>
-                    <td className={cx("py-2.5 text-right font-mono tabular", r.delta > 0 && "text-teal")}>
-                      {r.delta > 0 ? "+" : ""}
-                      {formatNumber(r.delta)}
-                    </td>
-                    <td className="px-5 py-2.5 text-right font-display text-[16px] font-bold tabular">{formatNumber(r.balance)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              <p>Salah catat dibetulkan dengan mutasi koreksi, bukan dihapus. Barang keluar mengikuti FEFO: yang kedaluwarsa lebih dulu, keluar lebih dulu.</p>
+            </>
+          }
+        >
+          <StockCard data={data} />
         </Feature>
       </div>
     </section>
   );
 }
 
+/** The paper stock card pinned to every shelf, filled from the ledger. */
+function StockCard({ data }: { data: LandingData }) {
+  return (
+    <div className="relative rotate-[0.6deg] bg-[#fbf6e6] px-7 pb-6 pt-8 shadow-[0_0_0_1px_#e0d6bb,0_20px_34px_-26px_#10231f]">
+      <span aria-hidden className="absolute left-1/2 top-3 size-3 -translate-x-1/2 rounded-full bg-paper shadow-[inset_0_1px_2px_#0003]" />
+      <div className="flex items-end justify-between border-b-2 border-[#8a3c2a] pb-2">
+        <div>
+          <p className="font-mono text-[11.5px] font-bold tracking-[0.18em] text-[#8a3c2a]">KARTU STOK</p>
+          <p className="mt-1 font-display text-[22px] font-bold">{data.trace.productName}</p>
+        </div>
+        <p className="text-right font-mono text-[12px] text-muted">
+          {data.trace.sku}
+          <br />
+          sisa <strong className="text-[15px] text-ink">{formatNumber(data.trace.onHand)}</strong> {data.trace.unit}
+        </p>
+      </div>
+      <table className="w-full text-[13.5px]">
+        <thead>
+          <tr className="border-b border-[#8a3c2a]/50 text-[#8a3c2a]">
+            <th className="py-2 text-left font-mono text-[11px] font-semibold">TANGGAL</th>
+            <th className="py-2 text-left font-mono text-[11px] font-semibold">KETERANGAN</th>
+            <th className="py-2 text-right font-mono text-[11px] font-semibold">MASUK</th>
+            <th className="py-2 text-right font-mono text-[11px] font-semibold">KELUAR</th>
+            <th className="py-2 text-right font-mono text-[11px] font-semibold">SISA</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.trace.rows.slice(0, 5).map((r, i) => (
+            <tr key={i} className="h-[38px] border-b border-[#c9bfa0]/70">
+              <td className="font-mono text-[12px] text-muted">{formatDate(r.date)}</td>
+              <td>{r.label}</td>
+              <td className="text-right font-mono tabular text-teal">{r.delta > 0 ? formatNumber(r.delta) : ""}</td>
+              <td className="text-right font-mono tabular">{r.delta < 0 ? formatNumber(-r.delta) : ""}</td>
+              <td className="text-right font-display text-[16px] font-bold tabular">{formatNumber(r.balance)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-3 font-hand text-[17px] font-bold text-rust">baris lama tidak bisa diubah, koreksi = baris baru</p>
+    </div>
+  );
+}
+
 function Proof({ data }: { data: LandingData }) {
   return (
-    <section id="coba" className="mt-10 scroll-mt-24 border-y-[1.5px] border-ink/15 bg-sheet/60 py-24">
+    <section id="coba" className="mt-12 scroll-mt-6 bg-[#e4dfd1] py-24">
       <div className={WRAP}>
-        <SectionHead eyebrow="Coba hitung sendiri" title="Geser stoknya, lihat kapan harus pesan.">
-          Ini fungsi prakiraan yang sama dengan yang dipakai aplikasi, berjalan di halaman ini dengan penjualan 28 hari dari data
-          contoh. Rata-rata tertimbang (hari terbaru lebih berat) dikalikan faktor hari, lalu stok dijalankan maju hari demi hari
-          sampai habis.
+        <SectionHead title="Geser stoknya, lihat kapan harus pesan.">
+          Ini fungsi prakiraan yang sama dengan yang dipakai aplikasi, berjalan di halaman ini dengan penjualan 28 hari dari data contoh.
+          Rata-rata tertimbang (hari terbaru lebih berat) dikalikan faktor hari, lalu stok dijalankan maju hari demi hari sampai habis.
         </SectionHead>
         <div className="mt-10">
           <ForecastDemo demo={data.demo} today={data.today} />
         </div>
 
-        <div className="mt-16 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] gap-14">
+        <div className="mt-20 grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]">
           <div>
-            <h3 className="text-[28px] font-bold leading-8">Data tiap usaha benar-benar terpisah.</h3>
-            <p className="mt-3 text-[16px] leading-7 text-muted">
-              Isolasi tidak dijaga oleh kode aplikasi saja, tetapi oleh Row-Level Security di Postgres. Uji di samping dijalankan
-              terhadap basis data sungguhan setiap kali halaman ini dibuat: tiap usaha mencoba membaca, menulis, dan mengubah data
-              usaha lain.
+            <h3 className="text-[clamp(26px,2.2vw,34px)] font-bold leading-[1.1]">Tiga usaha, tiga rak yang dikunci terpisah.</h3>
+            <p className="mt-3 max-w-[52ch] text-[16px] leading-7 text-muted">
+              Isolasi tidak dijaga oleh kode aplikasi saja, tetapi oleh Row-Level Security di Postgres. Uji di samping dijalankan terhadap
+              basis data sungguhan setiap kali halaman ini dibuat: tiap usaha mencoba membaca, menulis, dan mengubah data usaha lain.
             </p>
-            <p className="mt-5 flex items-baseline gap-3">
-              <span className="font-display text-[40px] font-bold leading-none text-teal tabular">
+            <p className="mt-6 flex items-baseline gap-3">
+              <span className="font-display text-[52px] font-bold leading-none text-teal tabular">
                 {data.isolation.passed}/{data.isolation.total}
               </span>
-              <span className="text-[14px] text-muted">uji lulus, 0 baris bocor</span>
+              <span className="text-[15px] text-muted">uji lulus, tidak ada baris yang bocor</span>
             </p>
           </div>
           <div className="sheet overflow-hidden">
-            <table className="w-full text-[13.5px]">
+            <table className="w-full text-[14px]">
               <caption className="sr-only">Contoh uji isolasi</caption>
               <thead>
-                <tr className="border-b-[1.5px] border-ink bg-teal-soft">
-                  <th className="label-mono px-5 py-2.5 text-left font-normal">Uji</th>
-                  <th className="label-mono py-2.5 text-left font-normal">Pelaku → sasaran</th>
-                  <th className="label-mono px-5 py-2.5 text-right font-normal">Hasil</th>
+                <tr className="border-b border-line">
+                  <th className="px-6 py-3 text-left text-[13px] font-semibold text-muted">Percobaan</th>
+                  <th className="py-3 text-left text-[13px] font-semibold text-muted">Dari usaha ke usaha</th>
+                  <th className="px-6 py-3 text-right text-[13px] font-semibold text-muted">Hasil</th>
                 </tr>
               </thead>
               <tbody>
                 {data.isolation.examples.map((c, i) => (
-                  <tr key={i} className="border-b-[1.5px] border-ink/10 last:border-b-0">
-                    <td className="px-5 py-3 font-bold">{c.name}</td>
-                    <td className="py-3 text-muted">
-                      {c.acting} → {c.target}
+                  <tr key={i} className="h-[58px] border-b border-line-soft last:border-b-0">
+                    <td className="px-6 font-bold">{c.name}</td>
+                    <td className="text-muted">
+                      {c.acting} ke {c.target}
                     </td>
-                    <td className="px-5 py-3 text-right">
+                    <td className="px-6 text-right">
                       <span className={cx("stamp", c.passed ? "text-teal" : "text-rust")}>{c.passed ? "Ditolak" : "Bocor"}</span>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="border-t-[1.5px] border-ink/15 bg-paper px-5 py-2.5 text-[12.5px] text-muted">
-              Menampilkan {data.isolation.examples.length} dari {data.isolation.total} uji. Daftar lengkap ada di
-              packages/db/src/isolation.ts.
+            <p className="border-t border-line bg-paper/60 px-6 py-3 text-[13px] text-muted">
+              Menampilkan {data.isolation.examples.length} dari {data.isolation.total} uji. Daftar lengkap ada di packages/db/src/isolation.ts.
             </p>
           </div>
         </div>
@@ -408,59 +461,57 @@ const PIPELINE: [string, string][] = [
   ["Hari ini", "Tugas diberi nilai Rupiah dan diurutkan. Pengguna tinggal mengerjakan."],
 ];
 
-function HowItWorks() {
+function HowItWorks({ data }: { data: LandingData }) {
   return (
-    <section id="cara-kerja" className={cx(WRAP, "scroll-mt-24 py-24")}>
-      <SectionHead eyebrow="Cara kerjanya" title="Dari buku besar sampai daftar kerja.">
-        Bagian ini untuk pembaca teknis. Semua yang tampil di aplikasi diturunkan dari satu sumber: buku besar mutasi yang hanya bisa
-        ditambah.
+    <section id="cara-kerja" className={cx(WRAP, "scroll-mt-6 py-28")}>
+      <SectionHead title="Dari buku besar sampai daftar kerja.">
+        Bagian ini untuk pembaca teknis. Semua yang tampil di aplikasi diturunkan dari satu sumber: {formatNumber(data.counts.movements)}{" "}
+        mutasi selama {data.counts.historyDays} hari di {data.counts.tenants} usaha dan {formatNumber(data.counts.products)} produk, yang
+        hanya bisa ditambah.
       </SectionHead>
 
-      <ol className="mt-12 grid grid-cols-5">
+      {/* Steps hang on one rail, like labels on a shelf lip. */}
+      <ol className="relative mt-14 grid gap-6 md:grid-cols-5 md:gap-0">
+        <span aria-hidden className="absolute inset-x-0 top-[13px] hidden h-[10px] bg-steel md:block" />
         {PIPELINE.map(([title, body], i) => (
-          <li key={title} className="relative pr-6">
-            <div className="flex items-center">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xs border-[1.5px] border-ink bg-sheet font-mono text-[12px]">
-                {i + 1}
-              </span>
-              {i < PIPELINE.length - 1 ? <span aria-hidden className="h-[1.5px] flex-1 bg-ink/35" /> : null}
-            </div>
-            <p className="mt-4 font-display text-[19px] font-bold">{title}</p>
-            <p className="mt-1.5 text-[14px] leading-[22px] text-muted">{body}</p>
+          <li key={title} className="relative md:pr-8">
+            <span className="relative z-10 inline-flex h-9 items-center bg-price px-3 font-mono text-[12.5px] font-bold text-ink">{`0${i + 1}`}</span>
+            <p className="mt-4 font-display text-[20px] font-bold">{title}</p>
+            <p className="mt-1.5 text-[14.5px] leading-[23px] text-muted">{body}</p>
           </li>
         ))}
       </ol>
 
-      <div className="mt-16 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] gap-14">
-        <dl className="space-y-6">
+      <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]">
+        <dl className="space-y-7">
           <div>
-            <dt className="font-display text-[20px] font-bold">Tumpukan</dt>
-            <dd className="mt-1 text-[15px] leading-6 text-muted">
-              Next.js 16, React 19, TypeScript strict, Tailwind CSS 4, Drizzle ORM, PGlite. Logika stok di paket domain terpisah
-              yang juga dipakai aplikasi mobile.
+            <dt className="font-display text-[21px] font-bold">Tumpukan</dt>
+            <dd className="mt-1 text-[15.5px] leading-[26px] text-muted">
+              Next.js 16, React 19, TypeScript strict, Tailwind CSS 4, Drizzle ORM, PGlite. Logika stok di paket domain terpisah yang juga
+              dipakai aplikasi mobile.
             </dd>
           </div>
           <div>
-            <dt className="font-display text-[20px] font-bold">Pagar data</dt>
-            <dd className="mt-1 text-[15px] leading-6 text-muted">
-              Aplikasi masuk sebagai peran tanpa hak melewati RLS. Mutasi dilindungi pemicu dan REVOKE, jadi riwayat tidak bisa
-              ditulis ulang.
+            <dt className="font-display text-[21px] font-bold">Pagar data</dt>
+            <dd className="mt-1 text-[15.5px] leading-[26px] text-muted">
+              Aplikasi masuk sebagai peran tanpa hak melewati RLS. Mutasi dilindungi pemicu dan REVOKE, jadi riwayat tidak bisa ditulis
+              ulang.
             </dd>
           </div>
           <div>
-            <dt className="font-display text-[20px] font-bold">Uji</dt>
-            <dd className="mt-1 text-[15px] leading-6 text-muted">
-              Vitest dan uji properti untuk buku besar, FEFO, dan prakiraan; uji basis data untuk isolasi, peran, dan determinisme
-              data awal.
+            <dt className="font-display text-[21px] font-bold">Rak yang digambar dari data</dt>
+            <dd className="mt-1 text-[15.5px] leading-[26px] text-muted">
+              Rak di atas halaman ini adalah SVG yang disusun dari stok sungguhan: isi tiap slot mengikuti sisa hari, slot kosong berarti
+              habis, cap EXP berasal dari batch yang hampir kedaluwarsa.
             </dd>
           </div>
         </dl>
-        <figure className="overflow-hidden rounded-md border-[1.5px] border-ink">
-          <figcaption className="flex items-center justify-between bg-pine px-4 py-2 font-mono text-[11.5px] text-sheet/80">
+        <figure className="overflow-hidden rounded-[6px]">
+          <figcaption className="flex items-center justify-between bg-wall px-5 py-2.5 font-mono text-[12px] text-cream-dim">
             <span>migrations/0001_rls_and_ledger_guards.sql</span>
             <span>potongan</span>
           </figcaption>
-          <pre className="overflow-x-auto bg-pine-deep px-5 py-4 font-mono text-[12.5px] leading-[21px] text-[#e4efe9]">
+          <pre className="overflow-x-auto bg-wall-deep px-5 py-4 font-mono text-[13px] leading-[22px] text-[#e4efe9]">
             <code>{`-- Applied to every tenant-owned table (%I = table name).
 CREATE POLICY tenant_isolation ON %I
   USING (tenant_id = app_tenant_id())
@@ -482,24 +533,23 @@ REVOKE UPDATE, DELETE ON movements, movement_lines
 
 function Closing() {
   return (
-    <section className={cx(WRAP, "pb-24")}>
-      <div className="sheet grid grid-cols-[minmax(0,1fr)_auto] items-center gap-10 px-10 py-10">
-        <div className="flex items-start gap-7">
-          <ScriptaLogo size={76} />
+    <section className="wall">
+      <div className={cx(WRAP, "grid items-center gap-10 py-20 lg:grid-cols-[minmax(0,1fr)_auto]")}>
+        <div className="flex items-start gap-8">
+          <ScriptaLogo size={84} tone="bare" />
           <div>
-            <p className="eyebrow">Proyek SCRIPTA Team</p>
-            <h2 className="mt-4 text-[34px] font-bold leading-10">Punya usaha atau ide aplikasi yang mirip?</h2>
-            <p className="mt-3 max-w-[620px] text-[16px] leading-7 text-muted">
-              Inventa dibuat untuk menunjukkan cara SCRIPTA Team merancang produk: riset, model data, desain, sampai aplikasi web dan
-              mobile. Ceritakan kebutuhanmu, kami bantu mewujudkannya.
+            <h2 className="text-[clamp(30px,2.6vw,42px)] font-bold leading-[1.08] text-cream">Punya usaha atau ide aplikasi yang mirip?</h2>
+            <p className="mt-3 max-w-[640px] text-[16.5px] leading-7 text-cream-dim">
+              Inventa adalah proyek contoh oleh SCRIPTA Team, dibuat untuk menunjukkan cara kami merancang produk: riset, model data, desain,
+              sampai aplikasi web dan mobile. Ceritakan kebutuhanmu, kami bantu mewujudkannya.
             </p>
           </div>
         </div>
         <div className="flex flex-col gap-3">
-          <a href="https://scripta.web.id" target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "lg")}>
+          <a href="https://scripta.web.id" target="_blank" rel="noopener noreferrer" className="btn h-12 border-price bg-price px-5 text-[15.5px] text-ink hover:bg-[#f6d873]">
             Kunjungi scripta.web.id <ArrowUpRight aria-hidden size={17} strokeWidth={2.5} />
           </a>
-          <a href="mailto:works.scripta@gmail.com?subject=Project%20sejenis%20Inventa" className={buttonClass("secondary", "lg")}>
+          <a href="mailto:works.scripta@gmail.com?subject=Project%20sejenis%20Inventa" className="btn h-12 border-cream/50 px-5 text-[15.5px] text-cream hover:bg-white/10">
             <Mail aria-hidden size={16} strokeWidth={2.25} /> Hubungi kami
           </a>
         </div>
@@ -508,81 +558,3 @@ function Closing() {
   );
 }
 
-const SHOTS = [
-  { src: "/shots/mobile-hari-ini.webp", title: "Hari ini", body: "Tugas yang sama dengan web, urut nilai Rupiah." },
-  { src: "/shots/mobile-terima-barang.webp", title: "Terima barang", body: "Centang barang yang datang, stok bertambah." },
-  { src: "/shots/mobile-opname.webp", title: "Opname", body: "Hitung buta dengan pemindai barcode." },
-];
-
-function TwoApps() {
-  return (
-    <section id="web-dan-mobile" className={cx(WRAP, "scroll-mt-24 pt-24")}>
-      <SectionHead eyebrow="Web dan mobile" title="Pemilik di meja, staf di gudang.">
-        Inventa terdiri dari dua aplikasi yang membaca buku stok yang sama. Web untuk memutuskan, ponsel untuk mencatat. Istilah,
-        status, dan warnanya sama persis, jadi tidak ada yang perlu belajar dua kali.
-      </SectionHead>
-
-      <div className="mt-12 grid grid-cols-[minmax(0,0.78fr)_minmax(0,1fr)] items-start gap-14">
-        <div className="space-y-4">
-          <Role
-            icon={Monitor}
-            name="Aplikasi web"
-            who="Pemilik dan manajer, di laptop"
-            items={["Daftar kerja Hari ini dan rekap kerugian", "Stok, sisa hari, dan kartu stok tiap produk", "Pesanan ke pemasok lewat draf WhatsApp"]}
-          />
-          <Role
-            icon={Smartphone}
-            name="Aplikasi mobile"
-            who="Staf gudang, di ponsel Android dan iOS"
-            items={["Terima barang dari pesanan pemasok", "Catat barang masuk dan keluar dengan alasan", "Opname dengan kamera, tetap jalan tanpa sinyal"]}
-          />
-          <p className="rounded-md border-[1.5px] border-ink/15 bg-sheet px-4 py-3 text-[13.5px] leading-[21px] text-muted">
-            Keduanya dirancang menulis ke satu Postgres, jadi barang yang diterima di ponsel langsung tampil di web.
-          </p>
-        </div>
-
-        <ul className="grid grid-cols-3 gap-5">
-          {SHOTS.map((shot) => (
-            <li key={shot.src}>
-              <div className="overflow-hidden rounded-[22px] border-[1.5px] border-ink bg-ink p-[5px]">
-                <Image
-                  src={shot.src}
-                  alt={`Layar ${shot.title} di aplikasi mobile Inventa`}
-                  width={540}
-                  height={1200}
-                  className="h-auto w-full rounded-[17px]"
-                />
-              </div>
-              <p className="mt-3 text-[15px] font-bold">{shot.title}</p>
-              <p className="mt-0.5 text-[13px] leading-5 text-muted">{shot.body}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-function Role({ icon: Icon, name, who, items }: { icon: typeof Monitor; name: string; who: string; items: string[] }) {
-  return (
-    <div className="sheet p-5">
-      <div className="flex items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-sm bg-pine text-sheet">
-          <Icon aria-hidden size={18} strokeWidth={2.2} />
-        </span>
-        <span>
-          <span className="block text-[17px] font-bold leading-5">{name}</span>
-          <span className="block text-[13px] text-muted">{who}</span>
-        </span>
-      </div>
-      <ul className="mt-4 space-y-2">
-        {items.map((item) => (
-          <li key={item} className="flex gap-2.5 text-[14.5px] leading-6">
-            <Check aria-hidden size={17} strokeWidth={2.5} className="mt-[3px] shrink-0 text-teal" />
-            {item}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}

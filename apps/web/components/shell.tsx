@@ -1,9 +1,8 @@
 "use client";
 
-import { DEMO_TODAY } from "@inventa/db";
 import { BUSINESS_LOGOS } from "@inventa/db/logos";
-import { formatDate } from "@inventa/domain";
 import { BookOpen, Boxes, Check, ChevronDown, ClipboardList, RotateCcw, Search } from "lucide-react";
+import { APP_WRAP } from "./stockroom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -55,92 +54,95 @@ export function Shell({ tenant, taskCount, children }: { tenant: TenantSummary; 
   }, [base, router]);
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <a href="#isi" className="btn absolute -top-14 left-3 z-50 h-10 bg-brass px-4 text-ink focus:top-3">
+    <div className="flex min-h-dvh flex-col pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-0">
+      <a href="#isi" className="btn absolute -top-14 left-3 z-50 h-10 bg-price px-4 text-ink focus:top-3">
         Lompat ke isi
       </a>
-      <header className="sticky top-0 z-20">
-        <div className="bg-pine text-sheet">
-          <div className="mx-auto flex h-[68px] max-w-[1520px] items-center gap-4 px-8 xl:gap-6">
-            <Link href={`${base}/hari-ini`} className="group flex shrink-0 items-center gap-3" aria-label="Inventa, ke Hari ini">
-              <InventaMark size={38}  />
-              <span className="leading-none">
-                <span className="block font-display text-[23px] font-semibold tracking-[-0.01em]">
-                  Inventa
-                </span>
-                <span className="mt-1 hidden text-[11.5px] text-sheet/70 xl:block">Stok rapi, keputusan jelas.</span>
-              </span>
-            </Link>
+      {/* Same wall as the page band under it, so the two read as one header. */}
+      <header className="wall sticky top-0 z-20">
+        <div className={cx(APP_WRAP, "flex h-[64px] items-center gap-3 xl:gap-5")}>
+          <Link href={`${base}/hari-ini`} className="flex shrink-0 items-center gap-2.5" aria-label="Inventa, ke Hari ini">
+            <InventaMark size={32} />
+            <span className="font-display text-[22px] font-semibold tracking-[-0.01em] text-cream">Inventa</span>
+          </Link>
 
-            <nav aria-label="Menu utama" className="flex shrink-0 rounded-md bg-black/25 p-1 xl:ml-4">
-              {nav.map((item) => {
-                const active = item === current;
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    title={`${item.label} (${item.keys})`}
-                    className={cx(
-                      "flex h-9 items-center gap-2 whitespace-nowrap rounded-sm px-3 text-[13.5px] xl:px-3.5 font-bold transition-colors duration-150",
-                      active ? "bg-sheet text-ink" : "text-sheet/85 hover:bg-white/10 hover:text-sheet",
-                    )}
-                  >
-                    <Icon aria-hidden size={16} strokeWidth={2.25} />
-                    {item.label}
-                    {item.count ? (
-                      <span
-                        className={cx(
-                          "min-w-5 rounded-[3px] px-1.5 text-center font-mono text-[11px] leading-[18px] tabular",
-                          active ? "bg-rust text-white" : "bg-brass text-ink",
-                        )}
-                      >
-                        {item.count}
-                      </span>
-                    ) : null}
-                  </Link>
-                );
-              })}
-            </nav>
+          <nav aria-label="Menu utama" className="ml-2 hidden shrink-0 gap-1 md:flex xl:ml-6">
+            {nav.map((item) => {
+              const active = item === current;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  title={`${item.label} (${item.keys})`}
+                  className={cx(
+                    "flex h-9 items-center gap-2 whitespace-nowrap rounded-xs px-3 text-[14px] font-semibold transition-colors duration-150",
+                    active ? "bg-cream text-ink" : "text-cream/90 hover:bg-white/10 hover:text-cream",
+                  )}
+                >
+                  {item.label}
+                  {item.count ? (
+                    <span className="min-w-5 rounded-[2px] bg-rust px-1.5 text-center font-mono text-[11px] leading-[18px] text-white tabular">
+                      {item.count}
+                    </span>
+                  ) : null}
+                </Link>
+              );
+            })}
+          </nav>
 
-            <button
-              type="button"
-              onClick={() => router.push(`${base}/produk?cari=1`)}
-              className="ml-auto flex h-10 w-48 min-w-0 items-center gap-2 xl:w-64 rounded-sm border-[1.5px] border-sheet/30 bg-pine-deep px-3 text-left text-[13px] text-sheet/70 transition-colors hover:border-sheet/60 hover:text-sheet"
-            >
-              <Search aria-hidden size={15} className="shrink-0" />
-              <span className="truncate">Cari produk atau SKU</span>
-              <Kbd className="ml-auto border-sheet/40 bg-transparent text-sheet/80 shadow-none">/</Kbd>
-            </button>
+          <button
+            type="button"
+            onClick={() => router.push(`${base}/produk?cari=1`)}
+            aria-label="Cari produk atau SKU"
+            className="ml-auto hidden h-10 w-44 min-w-0 items-center gap-2 rounded-xs px-3 text-left md:flex text-[13.5px] text-cream-dim shadow-[inset_0_0_0_1px_#f4eedd47] transition-colors hover:text-cream hover:shadow-[inset_0_0_0_1px_#f4eedd99] xl:w-72"
+          >
+            <Search aria-hidden size={15} className="shrink-0" />
+            <span className="truncate">Cari produk atau SKU</span>
+            <Kbd onDark className="ml-auto">/</Kbd>
+          </button>
 
-            <TenantMenu current={tenant} />
-          </div>
+          <TenantMenu current={tenant} />
         </div>
-        <div className="barcode" aria-hidden />
       </header>
 
-      <div className="border-b-2 border-ink/10 bg-sheet/70">
-        <div className="mx-auto flex h-10 max-w-[1520px] items-center gap-2 px-8 text-[13px]">
-          <span className="text-muted">{tenant.name}</span>
-          <span className="text-faint">/</span>
-          <span className="font-bold">{current?.label ?? ""}</span>
-          <span className="ml-auto flex items-center gap-2 text-muted">
-            <span className="label-mono">Tanggal</span>
-            <span className="font-mono text-[12px] text-ink">{formatDate(DEMO_TODAY, { weekday: true })}</span>
-          </span>
-        </div>
-      </div>
-
-      <main id="isi" className="mx-auto w-full max-w-[1520px] flex-1 px-8 pb-16 pt-9">
+      <main id="isi" className="flex-1 pb-12 md:pb-16">
         {children}
       </main>
 
-      <footer className="border-t-2 border-ink/10">
-        <div className="mx-auto flex h-14 max-w-[1520px] items-center gap-3 px-8 text-[12.5px] text-muted">
+      {/* Phones get a thumb-reach tab bar, the same three places plus search. */}
+      <nav
+        aria-label="Menu utama"
+        className="wall fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-black/30 pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {[...nav, { href: `${base}/produk?cari=1`, label: "Cari", icon: Search, count: undefined, keys: "/" }].map((item) => {
+          const active = item === current;
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cx("relative flex h-[60px] flex-col items-center justify-center gap-1 text-[11.5px] font-semibold", active ? "text-price" : "text-cream/80")}
+            >
+              {active ? <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] bg-price" /> : null}
+              <Icon aria-hidden size={21} strokeWidth={2} />
+              {item.label}
+              {item.count ? (
+                <span className="absolute left-[calc(50%+6px)] top-2 min-w-[18px] rounded-[2px] bg-rust px-1 text-center font-mono text-[10.5px] leading-[17px] text-white tabular">
+                  {item.count}
+                </span>
+              ) : null}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <footer className="border-t border-ink/10">
+        <div className={cx(APP_WRAP, "flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 py-3 text-[12.5px] text-muted")}>
           <ScriptaLogo size={20} tone="ink" />
           <span>
-            Proyek <strong className="text-ink">SCRIPTA Team</strong>.
+            Proyek contoh <strong className="text-ink">SCRIPTA Team</strong>. Usaha, orang, dan angkanya fiktif.
           </span>
           <a href="https://scripta.web.id" target="_blank" rel="noopener noreferrer" className="ml-auto underline underline-offset-2 hover:text-ink">
             scripta.web.id
@@ -172,27 +174,27 @@ function TenantMenu({ current }: { current: TenantSummary }) {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative shrink-0">
+    <div ref={ref} className="relative ml-auto shrink-0 md:ml-0">
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-[232px] items-center gap-2.5 rounded-sm xl:w-[272px] border-[1.5px] border-sheet/30 px-2.5 text-left transition-colors hover:border-sheet/60"
+        className="flex h-11 w-[min(220px,calc(100vw-190px))] items-center gap-2.5 rounded-xs px-2 text-left text-cream shadow-[inset_0_0_0_1px_#f4eedd47] transition-colors hover:shadow-[inset_0_0_0_1px_#f4eedd99] xl:w-[260px]"
       >
         <TenantMark tenant={current} size={28} />
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block truncate text-[13px] font-bold">{current.name}</span>
-          <span className="block truncate text-[11.5px] text-sheet/70">
-            {user.name.split(" ")[0]} · {ROLE_LABEL[current.role]}
+          <span className="block truncate text-[11.5px] text-cream-dim">
+            {user.name.replace(/^apt\.\s*/, "").split(" ")[0]}, {ROLE_LABEL[current.role].toLowerCase()}
           </span>
         </span>
-        <ChevronDown aria-hidden size={16} className={cx("text-sheet/70 transition-transform", open && "rotate-180")} />
+        <ChevronDown aria-hidden size={16} className={cx("text-cream-dim transition-transform", open && "rotate-180")} />
       </button>
 
       {open ? (
-        <div role="menu" className="sheet absolute right-0 top-[calc(100%+10px)] z-30 w-[320px] overflow-hidden text-ink">
-          <p className="label-mono border-b-[1.5px] border-ink/15 bg-paper px-4 py-2">Usaha yang bisa kamu buka</p>
+        <div role="menu" className="sheet absolute right-0 top-[calc(100%+10px)] z-30 w-[min(320px,calc(100vw-24px))] overflow-hidden text-ink">
+          <p className="border-b border-line bg-paper px-4 py-2.5 text-[12.5px] font-semibold text-muted">Usaha yang bisa kamu buka</p>
           <div className="py-1">
             {tenants.map((t) => (
               <Link
@@ -207,7 +209,7 @@ function TenantMenu({ current }: { current: TenantSummary }) {
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className="block truncate text-[13.5px] font-bold">{t.name}</span>
                   <span className="text-[12px] text-muted">
-                    {BUSINESS_LABEL[t.businessType]} · {ROLE_LABEL[t.role]}
+                    {BUSINESS_LABEL[t.businessType]}, kamu {ROLE_LABEL[t.role].toLowerCase()}
                   </span>
                 </span>
                 {t.id === current.id ? <Check aria-hidden size={16} strokeWidth={2.5} className="text-teal" /> : null}
@@ -215,8 +217,8 @@ function TenantMenu({ current }: { current: TenantSummary }) {
             ))}
           </div>
 
-          <div className="border-t-[1.5px] border-ink/15 px-4 py-3">
-            <label htmlFor="demo-user" className="label-mono">
+          <div className="border-t border-line px-4 py-3">
+            <label htmlFor="demo-user" className="text-[12.5px] font-semibold text-muted">
               Masuk sebagai
             </label>
             <select
@@ -227,7 +229,7 @@ function TenantMenu({ current }: { current: TenantSummary }) {
                 setOpen(false);
                 router.push("/app");
               }}
-              className="mt-1.5 h-9 w-full rounded-sm border-[1.5px] border-ink/60 bg-sheet px-2 text-[13px] font-medium"
+              className="mt-1.5 h-9 w-full rounded-xs border border-ink/40 bg-sheet px-2 text-[13px] font-medium"
             >
               {users.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -244,7 +246,7 @@ function TenantMenu({ current }: { current: TenantSummary }) {
             type="button"
             role="menuitem"
             onClick={() => void resetDemoData()}
-            className="flex w-full items-center gap-2 border-t-[1.5px] border-ink/15 bg-paper px-4 py-2.5 text-left text-[13px] font-bold text-rust hover:bg-rust-soft"
+            className="flex w-full items-center gap-2 border-t border-line bg-paper px-4 py-2.5 text-left text-[13px] font-bold text-rust hover:bg-rust-soft"
           >
             <RotateCcw aria-hidden size={14} strokeWidth={2.5} /> Kembalikan data ke awal
           </button>

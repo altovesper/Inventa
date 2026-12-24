@@ -101,7 +101,7 @@ export default function StockMovement() {
 
   return (
     <View className="bg-background flex-1">
-      <SheetHeader kicker={`${product.sku} · stok ${formatNumber(product.onHand)} ${product.baseUnit}`} title={product.name} onClose={close} />
+      <SheetHeader kicker={`${product.sku}, stok ${formatNumber(product.onHand)} ${product.baseUnit}`} title={product.name} onClose={close} />
       <ScrollView contentContainerClassName="gap-6 p-4 pb-8" keyboardShouldPersistTaps="handled">
         <Segmented
           label="Arah mutasi"
@@ -182,7 +182,7 @@ export default function StockMovement() {
         <Button
           size="lg"
           icon={direction === "masuk" ? ArrowDownToLine : ArrowUpFromLine}
-          label={`${direction === "masuk" ? "Simpan stok masuk" : "Simpan stok keluar"} · ${formatNumber(qty)} ${unitLabel}`}
+          label={`${direction === "masuk" ? "Simpan stok masuk" : "Simpan stok keluar"} ${formatNumber(qty)} ${unitLabel}`}
           disabled={short}
           onPress={save}
         />

@@ -75,7 +75,7 @@ export default function Products() {
         ListHeaderComponent={
           <View className="flex-row justify-between px-1 pb-2 pt-1">
             <Text variant="section">Urut sisa hari</Text>
-            <Text variant="section">Stok · cukup untuk</Text>
+            <Text variant="section">Stok dan cukup untuk</Text>
           </View>
         }
         ListEmptyComponent={
@@ -110,7 +110,7 @@ export default function Products() {
                 </Text>
                 <Text variant="code" numberOfLines={1}>
                   {p.sku}
-                  {p.onOrder > 0 ? <Text className="font-body-medium text-primary text-[13px]">{`  ·  dipesan ${formatNumber(p.onOrder)} ${p.baseUnit}`}</Text> : null}
+                  {p.onOrder > 0 ? <Text className="font-body-medium text-primary text-[13px]">{`, dipesan ${formatNumber(p.onOrder)} ${p.baseUnit}`}</Text> : null}
                 </Text>
               </View>
               <View className="items-end gap-1.5">

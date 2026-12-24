@@ -126,8 +126,8 @@ function reorderTasks({ today, products, forecasts, onOpenOrder, supplierNames }
       title: `Pesan ${qty} ${p.name}`,
       detail: [
         supplier ? `ke ${supplier}` : "pemasok belum diatur",
-        daysLeft <= 0 ? "stok sudah habis" : `habis ${weekdayName(f.stockoutOn)}, ${formatDate(f.stockoutOn)}`,
-      ].join(" · "),
+        daysLeft <= 0 ? "stoknya sudah habis" : `habis ${weekdayName(f.stockoutOn)} ${formatDate(f.stockoutOn)}`,
+      ].join(", "),
       dueOn: f.reorderBy,
       impact,
       impactLabel: `${formatRupiah(impact)} penjualan hilang bila terlambat`,
@@ -185,8 +185,8 @@ function expiryTasks({ today, products, forecasts, batches }: TaskInput): Expiry
         ? `Tarik ${p.name} batch ${b.batchNo} dari rak`
         : `Keluarkan ${p.name} batch ${b.batchNo} lebih dulu`,
       detail: expired
-        ? `kedaluwarsa ${formatDate(b.expiresOn)} · ${formatNumber(b.qty)} ${p.baseUnit} masih tercatat`
-        : `kedaluwarsa ${daysToExpiry === 0 ? "hari ini" : `${daysToExpiry} hari lagi`} · ${formatNumber(qtyAtRisk)} dari ${formatNumber(b.qty)} ${p.baseUnit} diperkirakan tidak terjual`,
+        ? `kedaluwarsa ${formatDate(b.expiresOn)}, ${formatNumber(b.qty)} ${p.baseUnit} masih tercatat`
+        : `kedaluwarsa ${daysToExpiry === 0 ? "hari ini" : `${daysToExpiry} hari lagi`}, ${formatNumber(qtyAtRisk)} dari ${formatNumber(b.qty)} ${p.baseUnit} diperkirakan tidak terjual`,
       dueOn: expired ? today : b.expiresOn,
       impact,
       impactLabel: `${formatRupiah(impact)} modal bisa terbuang`,

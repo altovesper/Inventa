@@ -33,7 +33,9 @@ import {
 } from "@/lib/actions";
 import { useData, useTenantMutation } from "@/lib/data";
 import { useTenant } from "@/lib/tenant";
-import { Button, EmptyState, Eyebrow, Kbd, Skeleton, buttonClass, cx } from "./ui";
+import { shelfInput } from "@/lib/shelf-input";
+import { APP_WRAP, CartonGauge, PAGE_SIZE, PageBand, Pager, countWord } from "./stockroom";
+import { Button, EmptyState, Kbd, Skeleton, buttonClass, cx } from "./ui";
 
 const KIND: Record<TaskKind, { label: string; text: string; band: string; bar: string; soft: string }> = {
   reorder: { label: "Pesan ulang", text: "text-rust", band: "bg-rust", bar: "bg-rust", soft: "bg-rust-soft" },
@@ -50,8 +52,6 @@ interface Toast {
   undo?: () => Promise<void>;
 }
 
-const rank = (i: number) => String(i + 1).padStart(2, "0");
-
 export function TodayScreen() {
   const { tenant, today } = useTenant();
   const { user } = useData();
@@ -59,6 +59,8 @@ export function TodayScreen() {
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [orderFor, setOrderFor] = useState<string | null>(null);
+  // Phones show the task panel as a bottom sheet; wide screens always show it beside the list.
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const listRef = useRef<HTMLOListElement>(null);
 
@@ -105,227 +107,241 @@ export function TodayScreen() {
   }, [tasks, selected, snooze, canWrite]);
 
   useEffect(() => {
+    if (!sheetOpen) return;
+    // Keep the page still behind the sheet on phones.
+    const phone = window.matchMedia("(max-width: 1023px)").matches;
+    if (phone) document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSheetOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [sheetOpen]);
+
+  useEffect(() => {
     listRef.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(selected?.key ?? "")}"]`)?.scrollIntoView({ block: "nearest" });
   }, [selected?.key]);
 
   if (today.status !== "ready") return <TodaySkeleton />;
   const v = today.data;
   const selectedIndex = selected ? v.tasks.findIndex((t) => t.key === selected.key) : -1;
+  const firstName = user.name.replace(/^apt\.\s*/, "").split(" ")[0]!;
+  const lead = v.tasks[0];
+  const pageOfSelected = selected ? Math.floor(tasks.findIndex((t) => t.key === selected.key) / PAGE_SIZE) : 0;
+  const shown = tasks.slice(pageOfSelected * PAGE_SIZE, pageOfSelected * PAGE_SIZE + PAGE_SIZE);
 
   return (
     <MotionConfig reducedMotion="user">
-      <section className="grid grid-cols-[minmax(0,1fr)_448px] items-center gap-8">
-        <div>
-          <Eyebrow>Hari ini · {formatDate(v.today, { weekday: true })}</Eyebrow>
-          <h1 className="mt-4 max-w-[720px] text-[40px] font-bold leading-[1.08] tracking-[-0.015em]">
-            {v.summary.count === 0 ? (
-              <>
-                Semua beres hari ini.
-              </>
-            ) : (
-              <>
-                {v.summary.count} hal perlu kamu urus hari ini.
-              </>
-            )}
-          </h1>
-          <p className="mt-4 max-w-[600px] text-[16px] leading-7 text-muted">
-            {v.summary.count === 0 ? (
-              "Tidak ada yang perlu dipesan, ditarik dari rak, atau dihitung ulang. Cek lagi besok pagi."
-            ) : (
-              <>
-                Diurutkan dari kerugian terbesar. Kalau dibiarkan, sekitar{" "}
-                <strong className="font-bold text-ink tabular">{formatRupiah(v.summary.totalImpact)}</strong> hilang dari penjualan
-                atau terbuang karena kedaluwarsa.
-              </>
-            )}
-          </p>
-          <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-muted">
-            <span className="flex items-center gap-1.5">
-              <Kbd>J</Kbd>
-              <Kbd>K</Kbd> pilih tugas
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Kbd>Enter</Kbd> kerjakan
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Kbd>T</Kbd> tunda sampai besok
-            </span>
-            <Link href={`/app/${tenant.slug}/panduan`} className="font-bold text-teal underline-offset-4 hover:underline">
-              Baru di sini? Baca panduan
-            </Link>
-          </p>
-        </div>
-        <Recap view={v} filter={filter} onFilter={(f) => (setFilter(f), setOrderFor(null), setSelectedKey(null))} />
-      </section>
+      <PageBand
+        title={
+          v.summary.count === 0
+            ? `Pagi, ${firstName}. Rak ${tenant.name} aman hari ini.`
+            : `Pagi, ${firstName}. ${countWord(v.summary.count)} hal di rak ${tenant.name} perlu kamu urus.`
+        }
+        lede={
+          v.summary.count === 0 ? (
+            "Tidak ada yang perlu dipesan, ditarik dari rak, atau dihitung ulang. Cek lagi besok pagi."
+          ) : (
+            <>
+              <p>
+                Kalau dibiarkan, sekitar <strong className="font-bold text-price tabular">{formatRupiah(v.summary.totalImpact)}</strong> hilang
+                dari penjualan atau terbuang. Mulai dari nomor 1: {lead ? lead.title.charAt(0).toLowerCase() + lead.title.slice(1) : ""}.
+              </p>
+              <p className="mt-3 hidden flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-cream-dim md:flex">
+                <span className="flex items-center gap-1.5">
+                  <Kbd onDark>J</Kbd>
+                  <Kbd onDark>K</Kbd> pilih
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Kbd onDark>Enter</Kbd> kerjakan
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Kbd onDark>T</Kbd> tunda sampai besok
+                </span>
+                <Link href={`/app/${tenant.slug}/panduan`} className="font-semibold text-cream underline underline-offset-4 hover:text-price">
+                  Baru di sini? Baca panduan
+                </Link>
+              </p>
+            </>
+          )
+        }
+        aside={
+          <>
+            Tanggal demo dikunci
+            <span className="block font-mono text-[15px] font-semibold text-cream">{formatDate(v.today, { weekday: true })}</span>
+            agar data contoh selalu sama
+          </>
+        }
+        shelf={{
+          ...shelfInput(v),
+          selectedKey: selected?.key ?? null,
+          onSelect: (key) => {
+            setFilter("all");
+            setSelectedKey(key);
+            setOrderFor(null);
+            setSheetOpen(true);
+          },
+          label: `Rak ${tenant.name}. ${v.tasks.length} barang bertanda tugas, nomor sesuai daftar kerja.`,
+        }}
+      />
 
-      {tasks.length === 0 ? (
-        <div className="mt-10">
+      <div className={cx(APP_WRAP, "pt-7")}>
+        {tasks.length === 0 ? (
           <EmptyState
-            stamp="Beres"
             title={filter === "all" ? "Tidak ada yang perlu diurus" : "Tidak ada tugas jenis ini"}
             body={
               filter === "all"
                 ? "Stok cukup sampai pesanan berikutnya, tidak ada batch yang hampir kedaluwarsa, dan opname terakhir cocok dengan catatan."
                 : "Semua tugas jenis ini sudah dikerjakan atau ditunda."
             }
-            action={
-              filter === "all" ? null : (
-                <Button onClick={() => setFilter("all")}>Tampilkan semua tugas</Button>
-              )
-            }
+            action={filter === "all" ? null : <Button onClick={() => setFilter("all")}>Tampilkan semua tugas</Button>}
           />
-        </div>
-      ) : (
-        <div className="mt-10 grid grid-cols-[minmax(0,1fr)_448px] items-start gap-8">
-          <section className="sheet overflow-hidden" aria-labelledby="daftar-kerja">
-            <div className="flex h-14 items-center gap-3 border-b-[1.5px] border-ink bg-paper px-5">
-              <h2 id="daftar-kerja" className="text-[19px] font-bold">
-                Daftar kerja
-              </h2>
-              <span className="text-[13px] text-muted">
-                {tasks.length} tugas, urut dampak Rupiah
-              </span>
-              {filter !== "all" ? (
-                <button
-                  type="button"
-                  onClick={() => setFilter("all")}
-                  className="ml-auto flex h-7 items-center gap-1.5 rounded-xs border-[1.5px] border-ink bg-sheet pl-2.5 pr-2 text-[12px] font-bold hover:bg-teal-soft"
-                >
-                  {KIND[filter].label}
-                  <X aria-hidden size={13} strokeWidth={2.75} />
-                  <span className="sr-only">hapus saringan</span>
+        ) : (
+          <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_448px]">
+            <section className="sheet overflow-hidden" aria-labelledby="daftar-kerja">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 pb-3 pt-4">
+                <h2 id="daftar-kerja" className="text-[22px] font-bold">
+                  Daftar kerja
+                </h2>
+                <KindFilter view={v} filter={filter} onFilter={(f) => (setFilter(f), setOrderFor(null), setSelectedKey(null))} />
+                <span className="text-[13px] text-muted tabular sm:ml-auto">
+                  Nilai stok {formatRupiahShort(v.stockValue)}, {formatNumber(v.products.length)} produk
+                </span>
+              </div>
+              <ol ref={listRef} aria-label="Tugas hari ini" className="border-t border-line">
+                <AnimatePresence initial={false}>
+                  {shown.map((task) => (
+                    <TaskRow
+                      key={task.key}
+                      task={task}
+                      index={v.tasks.indexOf(task)}
+                      today={v.today}
+                      product={v.products.find((p) => p.id === task.productId)!}
+                      selected={task.key === selected?.key}
+                      onSelect={() => {
+                        setSelectedKey(task.key);
+                        setOrderFor(null);
+                        setSheetOpen(true);
+                      }}
+                    />
+                  ))}
+                </AnimatePresence>
+                {Array.from({ length: tasks.length > PAGE_SIZE ? PAGE_SIZE - shown.length : 0 }, (_, i) => (
+                  <li key={`pad-${i}`} aria-hidden className="h-[118px] border-b border-line-soft sm:h-[92px]" />
+                ))}
+              </ol>
+              <Pager
+                page={pageOfSelected}
+                total={tasks.length}
+                noun="tugas"
+                onPage={(p) => {
+                  setSelectedKey(tasks[p * PAGE_SIZE]?.key ?? null);
+                  setOrderFor(null);
+                }}
+              />
+            </section>
+
+            {sheetOpen ? (
+              <button type="button" aria-label="Tutup panel tugas" onClick={() => setSheetOpen(false)} className="fixed inset-0 z-40 bg-ink/45 lg:hidden" />
+            ) : null}
+            <aside
+              aria-label="Panel tugas"
+              className={cx(
+                "lg:sticky lg:top-[84px]",
+                "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:max-h-[90dvh] max-lg:overflow-y-auto max-lg:rounded-t-[10px] max-lg:bg-sheet max-lg:pb-[env(safe-area-inset-bottom)] max-lg:shadow-[0_-18px_40px_-18px_#0a1f1b80]",
+                !sheetOpen && "max-lg:hidden",
+              )}
+            >
+              <div className="sticky top-0 z-10 flex items-center justify-between bg-sheet px-5 pb-1 pt-2.5 lg:hidden">
+                <span aria-hidden className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-[2px] bg-ink/20" />
+                <span className="pt-3 text-[13px] font-semibold text-muted">Tugas {selectedIndex + 1} dari {v.tasks.length}</span>
+                <button type="button" onClick={() => setSheetOpen(false)} className="mt-2 flex h-11 items-center px-2 text-[14px] font-semibold text-teal">
+                  Tutup
                 </button>
-              ) : null}
-            </div>
-            <ol ref={listRef} aria-label="Tugas hari ini">
-              <AnimatePresence initial={false}>
-                {tasks.map((task) => (
-                  <TaskRow
-                    key={task.key}
-                    task={task}
-                    index={v.tasks.indexOf(task)}
-                    today={v.today}
-                    selected={task.key === selected?.key}
-                    onSelect={() => {
-                      setSelectedKey(task.key);
+              </div>
+              <AnimatePresence mode="wait" initial={false}>
+                {selected && orderFor !== null ? (
+                  <OrderPanel
+                    key={`order-${orderFor}`}
+                    view={v}
+                    supplierId={orderFor}
+                    senderName={firstName}
+                    onClose={() => setOrderFor(null)}
+                    onSent={(number, orderId) => {
+                      setSheetOpen(false);
                       setOrderFor(null);
+                      notify(`${number} tercatat terkirim. Stok bertambah saat barang diterima.`, () =>
+                        mutate(tenant.id, (tx) => cancelOrder(tx, orderId)),
+                      );
                     }}
                   />
-                ))}
+                ) : selected ? (
+                  <TaskPanel
+                    key={selected.key}
+                    task={selected}
+                    index={selectedIndex}
+                    view={v}
+                    canWrite={canWrite}
+                    onOrder={(supplierId) => setOrderFor(supplierId)}
+                    onSnooze={() => void snooze(selected)}
+                    notify={notify}
+                  />
+                ) : null}
               </AnimatePresence>
-            </ol>
-          </section>
-
-          <aside className="sticky top-[100px]">
-            <AnimatePresence mode="wait" initial={false}>
-              {selected && orderFor !== null ? (
-                <OrderPanel
-                  key={`order-${orderFor}`}
-                  view={v}
-                  supplierId={orderFor}
-                  senderName={user.name.split(" ")[0]!}
-                  onClose={() => setOrderFor(null)}
-                  onSent={(number, orderId) => {
-                    setOrderFor(null);
-                    notify(`${number} tercatat terkirim. Stok bertambah saat barang diterima.`, () =>
-                      mutate(tenant.id, (tx) => cancelOrder(tx, orderId)),
-                    );
-                  }}
-                />
-              ) : selected ? (
-                <TaskPanel
-                  key={selected.key}
-                  task={selected}
-                  index={selectedIndex}
-                  view={v}
-                  canWrite={canWrite}
-                  onOrder={(supplierId) => setOrderFor(supplierId)}
-                  onSnooze={() => void snooze(selected)}
-                  notify={notify}
-                />
-              ) : null}
-            </AnimatePresence>
-          </aside>
-        </div>
-      )}
+            </aside>
+          </div>
+        )}
+      </div>
 
       <ToastView toast={toast} onDone={() => setToast(null)} />
     </MotionConfig>
   );
 }
 
-/** A receipt: what is at stake per kind of task, the total double-ruled. Rows filter the list. */
-function Recap({ view, filter, onFilter }: { view: TodayView; filter: Filter; onFilter: (f: Filter) => void }) {
-  const byKind = KIND_ORDER.map((kind) => {
-    const list = view.tasks.filter((t) => t.kind === kind);
-    return { kind, count: list.length, impact: list.reduce((s, t) => s + t.impact, 0) };
-  });
-  const inTransit = view.products.filter((p) => p.onOrder > 0).length;
-
+/** Kinds of task as plain text tabs with their count; picking one filters the list. */
+function KindFilter({ view, filter, onFilter }: { view: TodayView; filter: Filter; onFilter: (f: Filter) => void }) {
+  const items: { key: Filter; label: string; count: number; tone: string }[] = [
+    { key: "all", label: "Semua", count: view.tasks.length, tone: "text-ink" },
+    ...KIND_ORDER.map((kind) => ({ key: kind as Filter, label: KIND[kind].label, count: view.tasks.filter((t) => t.kind === kind).length, tone: KIND[kind].text })),
+  ];
   return (
-    <div className="sheet">
-      <div className="flex items-center justify-between border-b-[1.5px] border-ink bg-teal-soft px-5 py-2.5">
-        <span className="label-mono text-ink">Rekap hari ini</span>
-        <span className="font-mono text-[11px] text-muted">{view.tenant.name}</span>
-      </div>
-      <div className="px-5 pb-1 pt-2">
-        {byKind.map((row) => {
-          const active = filter === row.kind;
-          return (
-            <button
-              key={row.kind}
-              type="button"
-              aria-pressed={active}
-              disabled={row.count === 0}
-              onClick={() => onFilter(active ? "all" : row.kind)}
-              className={cx(
-                "group -mx-2 flex w-[calc(100%+16px)] items-baseline gap-2 rounded-sm px-2 py-[7px] text-left transition-colors disabled:cursor-default disabled:opacity-45",
-                active ? "bg-teal-soft" : "enabled:hover:bg-paper",
-              )}
-            >
-              <span aria-hidden className={cx("size-2.5 shrink-0 translate-y-[-1px] rounded-[2px] border-[1.5px] border-ink", KIND[row.kind].bar)} />
-              <span className={cx("text-[14px]", active && "font-bold")}>
-                {KIND[row.kind].label} <span className="font-mono text-[12px] text-muted">×{row.count}</span>
-              </span>
-              <span aria-hidden className="mx-1 flex-1 translate-y-[-4px] border-b-2 border-dotted border-ink/25" />
-              <span className="font-mono text-[13.5px] tabular">{formatRupiah(row.impact)}</span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="mx-5 flex items-baseline justify-between border-t-[1.5px] border-ink py-3">
-        <span className="text-[14px] font-bold">Dipertaruhkan</span>
-        <span className="font-display text-[26px] font-bold tabular">{formatRupiah(view.summary.totalImpact)}</span>
-      </div>
-      <dl className="grid grid-cols-3 divide-x-[1.5px] divide-ink/10 border-t-[1.5px] border-ink/12">
-        <RecapStat label="Nilai stok" value={formatRupiahShort(view.stockValue)} />
-        <RecapStat label="Dalam jalan" value={`${inTransit} produk`} />
-        <RecapStat label="Produk" value={formatNumber(view.products.length)} />
-      </dl>
+    <div role="group" aria-label="Saring menurut jenis tugas" className="flex flex-wrap gap-x-1">
+      {items.map((it) => {
+        const active = filter === it.key;
+        return (
+          <button
+            key={it.key}
+            type="button"
+            aria-pressed={active}
+            disabled={it.count === 0}
+            onClick={() => onFilter(active && it.key !== "all" ? "all" : it.key)}
+            className={cx(
+              "flex h-11 items-center gap-1.5 border-b-2 px-2 text-[13.5px] transition-colors disabled:opacity-40 md:h-9",
+              active ? "border-ink font-bold text-ink" : "border-transparent text-muted enabled:hover:text-ink",
+            )}
+          >
+            {it.label}
+            <span className={cx("font-mono text-[12px] tabular", it.key === "all" ? "text-faint" : it.tone)}>{it.count}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
-
-function RecapStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="px-5 py-2.5 first:pl-5">
-      <dt className="label-mono text-[10px]">{label}</dt>
-      <dd className="mt-0.5 font-display text-[17px] font-bold tabular">{value}</dd>
-    </div>
-  );
-}
-
 
 function TaskRow({
   task,
   index,
   today,
+  product,
   selected,
   onSelect,
 }: {
   task: DailyTask;
   index: number;
   today: string;
+  product: TodayView["products"][number];
   selected: boolean;
   onSelect: () => void;
 }) {
@@ -340,38 +356,44 @@ function TaskRow({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, height: 0, transition: { duration: 0.18 } }}
       transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
-      className="overflow-hidden border-b-[1.5px] border-ink/12 last:border-b-0"
+      className="overflow-hidden border-b border-line-soft"
     >
       <button
         type="button"
         onClick={onSelect}
         aria-current={selected ? "true" : undefined}
         className={cx(
-          "relative grid w-full grid-cols-[38px_minmax(0,1fr)_auto] items-center gap-4 py-[18px] pl-5 pr-6 text-left transition-colors duration-150",
-          selected ? "bg-teal-soft/70" : "hover:bg-paper/70",
+          "relative grid h-[118px] w-full grid-cols-[50px_minmax(0,1fr)] items-center gap-x-3 pl-4 pr-4 text-left transition-colors duration-150 sm:h-[92px] sm:grid-cols-[58px_minmax(0,1fr)_auto] sm:gap-4 sm:pl-5 sm:pr-6",
+          selected ? "bg-[#f6efe1]" : "hover:bg-paper/50",
         )}
       >
-        {selected ? <span aria-hidden className={cx("absolute inset-y-0 left-0 w-[5px]", kind.bar)} /> : null}
-        <span
-          className={cx(
-            "flex size-[34px] items-center justify-center rounded-xs border-[1.5px] border-ink font-mono text-[12px] font-medium tabular transition-colors",
-            selected ? "bg-ink text-sheet" : "bg-sheet",
-          )}
-        >
-          {rank(index)}
+        {selected ? <span aria-hidden className={cx("absolute inset-y-0 left-0 w-1", kind.bar)} /> : null}
+        <span className="relative h-[46px] w-[52px]">
+          <CartonGauge
+            product={{ onHand: product.onHand, daysLeft: product.forecast.daysLeft }}
+            tint={task.kind === "expiry" ? "#e7c46a" : task.kind === "recount" ? "#a9b4c6" : undefined}
+            className="absolute bottom-0 right-0"
+          />
+          <span aria-hidden className={cx("absolute -left-1 -top-3 font-hand text-[24px] font-bold leading-none", selected || index === 0 ? "text-rust" : "text-ink")}>
+            {index + 1}
+          </span>
         </span>
         <span className="min-w-0">
           <span className="flex items-center gap-2.5">
-            <span className={cx("stamp shrink-0", kind.text)}>{kind.label}</span>
-            <span className={cx("flex items-center gap-1 whitespace-nowrap text-[12.5px]", due.late ? "font-bold text-rust" : "text-muted")}>
+            <span className={cx("stamp", kind.text)}>{kind.label}</span>
+            <span className={cx("flex items-center gap-1 whitespace-nowrap text-[12.5px]", due.late ? "font-bold text-rust" : "font-semibold text-muted")}>
               {due.late ? <Clock3 aria-hidden size={13} strokeWidth={2.5} /> : null}
               {due.text}
             </span>
           </span>
-          <span className="mt-1.5 block truncate font-display text-[19px] font-bold leading-6">{task.title}</span>
+          <span className="mt-1 block truncate font-display text-[17px] font-bold leading-6 sm:text-[19px]">{task.title}</span>
           <span className="mt-0.5 block truncate text-[13.5px] text-muted">{task.detail}</span>
+          <span className="mt-1 flex items-baseline gap-1.5 sm:hidden">
+            <span className="font-display text-[18px] font-bold tabular">{amount}</span>
+            <span className="truncate text-[12px] text-muted">{rest.join(" ")}</span>
+          </span>
         </span>
-        <span className="text-right">
+        <span className="hidden text-right sm:block">
           <span className="block font-display text-[22px] font-bold leading-7 tabular">{amount}</span>
           <span className="block text-[12px] text-muted">{rest.join(" ")}</span>
         </span>
@@ -427,12 +449,14 @@ function TaskPanel({
 
   return (
     <motion.div {...panelMotion} className="sheet overflow-hidden">
-      <div aria-hidden className={cx("h-1.5", kind.band)} />
-      <div className="border-b-[1.5px] border-ink/15 bg-paper px-6 pb-4 pt-3.5">
-        <p className={cx("font-mono text-[11px] uppercase tracking-[0.1em]", kind.text)}>
-          {kind.label} · tugas {rank(index)}
-        </p>
-        <h2 className="mt-1 text-[24px] font-bold leading-7">{task.title}</h2>
+      <div className="flex items-start gap-3 border-b border-line px-6 pb-4 pt-5">
+        <span aria-hidden className={cx("font-hand text-[34px] font-bold leading-none", index === 0 ? "text-rust" : "text-ink")}>
+          {index + 1}
+        </span>
+        <div className="min-w-0">
+          <p className={cx("stamp", kind.text)}>{kind.label}</p>
+          <h2 className="mt-0.5 text-[24px] font-bold leading-7">{task.title}</h2>
+        </div>
       </div>
 
       <div className="px-6 py-5">
@@ -449,9 +473,9 @@ function TaskPanel({
           </div>
         </div>
 
-        <div className="mt-5 space-y-2.5 border-y-[1.5px] border-ink/12 py-4">
+        <div className="mt-5 space-y-2.5 border-y border-line py-4">
           {!canWrite ? (
-            <p className="rounded-sm border-[1.5px] border-ink/30 bg-paper px-3 py-2.5 text-[13px] leading-5 text-muted">
+            <p className="rounded-xs bg-paper px-3 py-2.5 text-[13px] leading-5 text-muted">
               Kamu masuk sebagai <strong className="text-ink">pengamat</strong>, jadi hanya bisa melihat. Pemilik atau manajer yang
               mengerjakan tugas ini.
             </p>
@@ -528,7 +552,7 @@ function TaskPanel({
                 Jumlah yang ada di rak sekarang
               </label>
               <div className="flex gap-2">
-                <div className="flex h-12 flex-1 items-center rounded-sm border-[1.5px] border-ink bg-sheet focus-within:outline-3 focus-within:outline-brass">
+                <div className="flex h-12 flex-1 items-center rounded-xs border border-ink/50 bg-sheet focus-within:outline-3 focus-within:outline-brass">
                   <input
                     id="counted"
                     inputMode="decimal"
@@ -551,16 +575,16 @@ function TaskPanel({
           )}
           {canWrite ? (
             <Button variant="ghost" size="sm" className="w-full" onClick={onSnooze}>
-              Tunda sampai besok <Kbd className="ml-1">T</Kbd>
+              Tunda sampai besok <Kbd className="ml-1 max-md:hidden">T</Kbd>
             </Button>
           ) : null}
         </div>
 
-        <h3 className="mt-5 font-mono text-[11.5px] uppercase tracking-[0.1em] text-teal">Kenapa angka ini</h3>
-        <ol className="mt-3 space-y-3">
+        <h3 className="mt-5 font-display text-[17px] font-bold">Kenapa angka ini</h3>
+        <ol className="mt-2.5 space-y-2.5">
           {task.why.map((line, i) => (
-            <li key={i} className="grid grid-cols-[26px_1fr] gap-1 text-[13.5px] leading-[21px]">
-              <span className="flex size-[20px] items-center justify-center rounded-[3px] border-[1.5px] border-ink font-mono text-[10.5px] tabular">
+            <li key={i} className="grid grid-cols-[22px_1fr] gap-1.5 text-[13.5px] leading-[21px] text-muted">
+              <span aria-hidden className="font-hand text-[18px] font-bold leading-[21px] text-ink">
                 {i + 1}
               </span>
               <span>{line}</span>
@@ -598,14 +622,14 @@ function DemandSpark({ product, today }: { product: TodayView["products"][number
   const values = series ?? Array.from({ length: 28 }, () => 0);
   const max = Math.max(1, ...values);
   return (
-    <figure className="mt-6 rounded-sm border-[1.5px] border-ink bg-paper/60 p-3.5">
+    <figure className="mt-6 rounded-xs bg-paper/70 p-3.5">
       <figcaption className="flex items-baseline justify-between">
         <span className="text-[13px] font-bold">Terjual 28 hari terakhir</span>
         <span className="font-mono text-[11px] text-muted">
           {formatDate(from)} – {formatDate(addDays(today, -1))}
         </span>
       </figcaption>
-      <div className="mt-3 flex h-16 items-end gap-[3px] border-b-[1.5px] border-ink" aria-hidden>
+      <div className="mt-3 flex h-16 items-end gap-[3px] border-b border-ink/60" aria-hidden>
         {values.map((q, i) => {
           const day = addDays(from, i);
           const weekend = [0, 6].includes(new Date(`${day}T00:00:00Z`).getUTCDay());
@@ -672,11 +696,10 @@ function OrderPanel({
   const blocked = busy || draft.lines.length === 0;
 
   return (
-    <motion.div {...panelMotion} className="sheet overflow-hidden">
-      <div aria-hidden className="h-1.5 bg-teal" />
-      <div className="border-b-[1.5px] border-ink/15 bg-paper px-6 pb-4 pt-3.5">
+    <motion.div {...panelMotion} className="slip overflow-hidden shadow-[0_0_0_1px_#e3dccb,0_14px_30px_-22px_#10231f80]">
+      <div className="border-b-[1.5px] border-dashed border-[#c9c0aa] px-6 pb-4 pt-7">
         <div className="flex items-center justify-between">
-          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-teal">Pesanan baru · {number}</p>
+          <p className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.05em] text-faint">Nota pesanan, {number}</p>
           <button
             type="button"
             onClick={onClose}
@@ -687,7 +710,7 @@ function OrderPanel({
         </div>
         <h2 className="mt-1 text-[24px] font-bold leading-7">{supplier.name}</h2>
         <p className="mt-0.5 text-[13px] text-muted">
-          {supplier.contactName} · datang paling lambat {formatDate(draft.expectedOn, { weekday: true })}
+          Untuk {supplier.contactName}, datang paling lambat {formatDate(draft.expectedOn, { weekday: true })}
         </p>
       </div>
 
@@ -695,16 +718,16 @@ function OrderPanel({
         <table className="w-full text-[13.5px]">
           <caption className="sr-only">Barang yang dipesan</caption>
           <thead>
-            <tr className="border-b-[1.5px] border-ink">
-              <th className="label-mono pb-1.5 text-left font-normal">Barang</th>
-              <th className="label-mono pb-1.5 text-right font-normal">Jumlah</th>
+            <tr className="border-b border-line">
+              <th className="pb-1.5 text-left text-[12.5px] font-semibold text-muted">Barang</th>
+              <th className="pb-1.5 text-right text-[12.5px] font-semibold text-muted">Jumlah</th>
             </tr>
           </thead>
           <tbody>
             {base.lines.map((l) => {
               const value = qty[l.productId] ?? l.qty;
               return (
-                <tr key={l.productId} className="border-b-[1.5px] border-ink/12">
+                <tr key={l.productId} className="border-b border-line-soft">
                   <td className="py-3 pr-3">
                     <span className="block font-bold">{l.name}</span>
                     <span className="font-mono text-[11px] text-muted">{l.sku}</span>
@@ -715,18 +738,18 @@ function OrderPanel({
                         type="button"
                         aria-label={`Kurangi ${l.name}`}
                         onClick={() => setQty((q) => ({ ...q, [l.productId]: Math.max(0, value - 1) }))}
-                        className="flex size-8 items-center justify-center rounded-l-sm border-[1.5px] border-ink bg-sheet hover:bg-teal-soft"
+                        className="flex size-8 items-center justify-center rounded-l-xs border border-ink/50 bg-sheet hover:bg-teal-soft"
                       >
                         <Minus size={14} strokeWidth={2.5} />
                       </button>
-                      <span className="flex h-8 w-[76px] items-center justify-center border-y-2 border-ink bg-sheet font-bold tabular">
+                      <span className="flex h-8 w-[76px] items-center justify-center border-y border-ink/50 bg-sheet font-bold tabular">
                         {formatNumber(value)} {l.unit}
                       </span>
                       <button
                         type="button"
                         aria-label={`Tambah ${l.name}`}
                         onClick={() => setQty((q) => ({ ...q, [l.productId]: value + 1 }))}
-                        className="flex size-8 items-center justify-center rounded-r-sm border-[1.5px] border-ink bg-sheet hover:bg-teal-soft"
+                        className="flex size-8 items-center justify-center rounded-r-xs border border-ink/50 bg-sheet hover:bg-teal-soft"
                       >
                         <Plus size={14} strokeWidth={2.5} />
                       </button>
@@ -742,9 +765,11 @@ function OrderPanel({
           <span className="font-display text-[22px] font-bold tabular">{formatRupiah(estimate)}</span>
         </p>
 
-        <div className="mt-5 rounded-sm border-[1.5px] border-dashed border-ink/35 bg-paper/70">
-          <p className="label-mono border-b border-dashed border-ink/25 px-3.5 py-1.5">Pratinjau pesan WhatsApp</p>
-          <pre className="max-h-[220px] overflow-y-auto whitespace-pre-wrap px-3.5 py-3 font-sans text-[13px] leading-5">{message}</pre>
+        <div className="mt-5 rounded-[6px] bg-[#e7ddd0] p-3">
+          <p className="mb-2 text-center text-[11.5px] text-[#6b6257]">Pratinjau pesan WhatsApp</p>
+          <pre className="ml-5 max-h-[220px] overflow-y-auto whitespace-pre-wrap rounded-[6px] rounded-tr-none bg-[#d9f2c4] px-3.5 py-3 font-sans text-[13px] leading-5 shadow-[0_1px_0_#b8cfa6]">
+            {message}
+          </pre>
         </div>
 
         <div className="mt-5 space-y-2.5">
@@ -805,7 +830,7 @@ function ToastView({ toast, onDone }: { toast: Toast | null; onDone: () => void 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.18 }}
-            className="pointer-events-auto flex items-center gap-3 rounded-md border-[1.5px] border-ink bg-ink py-2 pl-3 pr-2 text-[13.5px] text-sheet shadow-[var(--shadow-teal-lg)]"
+            className="pointer-events-auto flex items-center gap-3 rounded-sm bg-ink py-2 pl-3 pr-2 text-[13.5px] text-sheet shadow-[var(--shadow-teal-lg)]"
           >
             <Check aria-hidden size={16} strokeWidth={2.75} className="shrink-0 text-brass" />
             <span>{toast.message}</span>
@@ -819,7 +844,7 @@ function ToastView({ toast, onDone }: { toast: Toast | null; onDone: () => void 
                   setUndoing(false);
                   onDone();
                 }}
-                className="ml-2 flex items-center gap-1.5 rounded-sm border-[1.5px] border-sheet/40 px-2.5 py-1 font-bold text-brass hover:bg-white/10"
+                className="ml-2 flex items-center gap-1.5 rounded-xs border border-sheet/40 px-2.5 py-1 font-bold text-price hover:bg-white/10"
               >
                 <Undo2 aria-hidden size={14} strokeWidth={2.5} /> Batalkan
               </button>
@@ -834,29 +859,32 @@ function ToastView({ toast, onDone }: { toast: Toast | null; onDone: () => void 
 function TodaySkeleton() {
   return (
     <div aria-busy="true" aria-label="Memuat tugas hari ini">
-      <div className="grid grid-cols-[minmax(0,1fr)_420px] items-end gap-12">
-        <div className="space-y-4">
-          <Skeleton className="h-4 w-52" />
-          <Skeleton className="h-12 w-[560px]" />
-          <Skeleton className="h-5 w-[480px]" />
+      <div className="wall">
+        <div className={cx(APP_WRAP, "space-y-3 pb-6 pt-7")}>
+          <div className="h-10 w-[620px] max-w-full rounded-xs bg-white/10" />
+          <div className="h-5 w-[480px] max-w-full rounded-xs bg-white/10" />
         </div>
-        <Skeleton className="h-[260px] w-full rounded-md" />
+        <div className="h-[110px] bg-black/15" />
+        <div className="h-[26px] bg-steel" />
       </div>
-      <div className="mt-10 grid grid-cols-[minmax(0,1fr)_448px] gap-8">
-        <div className="rounded-md border-[1.5px] border-ink/15">
+      <div className={cx(APP_WRAP, "mt-7 grid gap-7 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_448px]")}>
+        <div className="sheet">
+          <div className="px-5 py-5">
+            <Skeleton className="h-6 w-72" />
+          </div>
           {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="flex items-center gap-4 border-b-[1.5px] border-ink/10 px-5 py-5">
-              <Skeleton className="size-[34px]" />
+            <div key={i} className="flex h-[118px] items-center gap-4 border-t border-line-soft px-4 sm:h-[92px] sm:px-5">
+              <Skeleton className="h-[44px] w-[46px]" />
               <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-5 w-96" />
-                <Skeleton className="h-3.5 w-72" />
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-5 w-96 max-w-full" />
+                <Skeleton className="h-3.5 w-72 max-w-full" />
               </div>
               <Skeleton className="h-6 w-28" />
             </div>
           ))}
         </div>
-        <Skeleton className="h-[480px] w-full rounded-md" />
+        <Skeleton className="h-[520px] w-full rounded-sm" />
       </div>
     </div>
   );

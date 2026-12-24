@@ -27,12 +27,12 @@ export function ForecastDemo({ demo, today }: { demo: LandingData["demo"]; today
   const max = Math.max(1, ...demo.demand.map(([, q]) => q));
 
   return (
-    <div className="sheet grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] overflow-hidden">
-      <div className="border-r-[1.5px] border-ink/15 p-7">
-        <p className="label-mono">Produk contoh</p>
+    <div className="sheet grid overflow-hidden md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="border-ink/15 p-5 max-md:border-b sm:p-7 md:border-r">
+        <p className="text-[12.5px] font-semibold text-muted">Produk contoh</p>
         <p className="mt-1 font-display text-[24px] font-bold leading-8">{demo.productName}</p>
         <p className="mt-1 text-[13.5px] text-muted">
-          Terjual rata-rata {formatNumber(f.avgDailyDemand)} {demo.unit} per hari · dijual per {demo.packUnit} isi {demo.packSize}
+          Terjual rata-rata {formatNumber(f.avgDailyDemand)} {demo.unit} per hari, dijual per {demo.packUnit} isi {demo.packSize}
         </p>
 
         <Slider
@@ -54,7 +54,7 @@ export function ForecastDemo({ demo, today }: { demo: LandingData["demo"]; today
         </button>
       </div>
 
-      <div className="flex flex-col p-7">
+      <div className="flex flex-col p-5 sm:p-7">
         <div className="grid grid-cols-2 gap-x-6 gap-y-5">
           <Result label="Stok cukup untuk" value={f.daysLeft === null ? "—" : `${formatNumber(f.daysLeft)} hari`} />
           <Result label="Habis pada" value={f.stockoutOn ? formatDate(f.stockoutOn, { weekday: true }) : "—"} />

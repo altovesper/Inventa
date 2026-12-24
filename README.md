@@ -78,6 +78,37 @@ Web dipakai untuk memutuskan, ponsel untuk mencatat. Keduanya memakai istilah, s
     <td align="center"><sub>Hari ini di Kafe Teduh, dengan alasan tiap angka</sub></td>
     <td align="center"><sub>Panduan: untuk apa, siapa memakai apa, alur satu hari</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/readme/web-apotek.jpg" alt="Hari ini di Apotek Sehat Sentosa" /></td>
+    <td width="50%"><img src="docs/readme/web-pesanan.jpg" alt="Nota pesanan dengan draf WhatsApp" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Apotek Sehat Sentosa: rak obat dengan tanda golongan obat</sub></td>
+    <td align="center"><sub>Nota pesanan ke pemasok dengan pratinjau WhatsApp</sub></td>
+  </tr>
+</table>
+
+### Rak yang bicara
+
+Setiap layar web dibuka dengan rak usaha itu sendiri, digambar dari data contoh: isi kardus sebanding dengan sisa hari stok, slot kosong bergaris berarti barang habis, cap merah menandai batch yang mendekati kedaluwarsa, dan catatan tempel bernomor menunjukkan urutan tugas. Lampu kerja bergeser ke barang yang sedang dipilih. Gambarnya garis tegas dan bayangan keras tanpa blur, dan diam sepenuhnya bila `prefers-reduced-motion` aktif. Alasan tiap keputusan ada di [docs/brand/](docs/brand/README.md).
+
+### Web di browser ponsel
+
+Aplikasi web juga dipakai penuh dari ponsel: menu pindah ke tab bawah, panel tugas dan nota pesanan muncul sebagai lembar dari bawah, tabel produk menjadi kartu, rak bisa digeser dan langsung menyorot barang terpilih, dan setiap tombol berukuran sentuh minimal 44 px.
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/readme/phone-landing.jpg" alt="Landing di ponsel" /></td>
+    <td width="25%"><img src="docs/readme/phone-hari-ini.jpg" alt="Hari ini di browser ponsel" /></td>
+    <td width="25%"><img src="docs/readme/phone-tugas.jpg" alt="Panel tugas sebagai lembar bawah" /></td>
+    <td width="25%"><img src="docs/readme/phone-produk.jpg" alt="Produk sebagai kartu" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Landing</sub></td>
+    <td align="center"><sub>Hari ini dengan tab bawah</sub></td>
+    <td align="center"><sub>Panel tugas dari bawah</sub></td>
+    <td align="center"><sub>Produk sebagai kartu</sub></td>
+  </tr>
 </table>
 
 ### Mobile: staf gudang
@@ -102,11 +133,12 @@ Web menyimpan data di Postgres yang berjalan langsung di browser (PGlite, disimp
 ## Fitur
 
 **Web**
-- Hari ini: daftar kerja, rekap kerugian, panel tugas dengan langkah perhitungan, tunda sampai besok, dan batalkan dalam beberapa detik.
+- Hari ini: rak usaha yang menandai barang bertugas, daftar kerja lima baris per halaman, panel tugas dengan langkah perhitungan, tunda sampai besok, dan batalkan dalam beberapa detik.
 - Pesanan ke pemasok: draf WhatsApp, tanggal datang dari waktu tunggu, tercatat sebagai dalam pesanan.
-- Produk: stok, sisa hari, tanggal pesan, pemasok, dan nilai stok; kartu stok per produk dari mutasi.
+- Produk: stok, sisa hari, tanggal pesan, pemasok, dan nilai stok; kartu stok per produk dari mutasi, dengan riwayat yang dipaginasi.
 - Panduan di dalam aplikasi, pintasan papan ketik (`J` `K`, `Enter`, `T`, `/`, `G H`, `G P`, `G U`).
 - Ganti usaha dan pengguna; tiap orang hanya melihat usaha tempat ia terdaftar.
+- Rapi dari 390 px sampai 1920 px: tab bawah, lembar bawah, dan kartu produk di ponsel; tabel dan panel berdampingan di desktop.
 
 **Mobile**
 - Hari ini yang sama dengan web, barang datang, dan statistik stok.

@@ -2,7 +2,7 @@
 // placeholder text). Keep in step with global.css.
 
 export const color = {
-  background: "#F2EFE6",
+  background: "#ECE8DC",
   card: "#FFFDF8",
   ink: "#10231F",
   muted: "#4C5A55",
@@ -21,6 +21,16 @@ export const color = {
   expirySoft: "#F6E8C3",
   recount: "#3C4C66",
   recountSoft: "#E0E5EE",
+  // Stockroom palette shared with the web app (apps/web/app/globals.css).
+  wall: "#0F3D37",
+  price: "#F2C94C",
+  kraft: "#C99459",
+  kraftSoft: "#EFE2CB",
+  steel: "#71857C",
+  manila: "#F1E3BF",
+  receipt: "#FBF7EC",
+  cream: "#F4EEDD",
+  creamDim: "#B9C7C0",
   white: "#FFFFFF",
 } as const;
 
