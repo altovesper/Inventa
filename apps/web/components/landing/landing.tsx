@@ -1,5 +1,5 @@
 import { type TaskKind, formatDate, formatNumber, formatRupiah, weekdayName } from "@inventa/domain";
-import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -72,7 +72,7 @@ function Hero({ data }: { data: LandingData }) {
           ))}
         </nav>
         <Link href="/app" className="btn ml-auto h-10 border-price bg-price px-4 text-[14.5px] text-ink hover:bg-[#f6d873]">
-          Buka demo <ArrowRight aria-hidden size={16} strokeWidth={2.5} />
+          Buka demo
         </Link>
       </div>
 
@@ -90,7 +90,7 @@ function Hero({ data }: { data: LandingData }) {
           </p>
           <div className="flex shrink-0 gap-3">
             <Link href="/app" className="btn h-12 border-price bg-price px-5 text-[15.5px] text-ink hover:bg-[#f6d873]">
-              Buka demo <ArrowRight aria-hidden size={17} strokeWidth={2.5} />
+              Buka demo
             </Link>
             <a href="#cara-kerja" className="btn h-12 border-cream/50 px-5 text-[15.5px] text-cream hover:bg-white/10">
               Lihat cara kerjanya
