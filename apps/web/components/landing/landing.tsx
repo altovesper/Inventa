@@ -25,9 +25,10 @@ export function Landing({ data }: { data: LandingData }) {
       </a>
       <Hero data={data} />
       <main id="isi">
-        <TwoApps />
+        <Problem />
         <Features data={data} />
         <Proof data={data} />
+        <TwoApps />
         <HowItWorks data={data} />
         <Closing />
       </main>
@@ -47,9 +48,10 @@ export function Landing({ data }: { data: LandingData }) {
 }
 
 const NAV: [string, string][] = [
-  ["#web-dan-mobile", "Web dan mobile"],
-  ["#fitur", "Fitur"],
+  ["#masalah", "Masalah"],
+  ["#fitur", "Solusi"],
   ["#coba", "Coba hitung"],
+  ["#web-dan-mobile", "Web dan mobile"],
   ["#cara-kerja", "Cara kerja"],
 ];
 
@@ -169,6 +171,75 @@ const SHOTS = [
   { src: "/shots/mobile-opname.webp", title: "Opname", body: "Hitung buta dengan pemindai barcode." },
 ];
 
+// One box per business on the shelf: kraft with a pencilled tag for the ones
+// that still keep their books by hand, teal for the rest.
+function HandLedger() {
+  const cols = 25;
+  const boxes = Array.from({ length: 100 }, (_, i) => i);
+  return (
+    <svg viewBox="0 0 1000 236" className="h-auto w-full" role="img" aria-label="100 kardus, 77 di antaranya berlabel tulisan tangan">
+      {[0, 1, 2, 3].map((row) => (
+        <g key={row}>
+          <rect x="0" y={52 + row * 58} width="1000" height="5" fill="#71857c" />
+        </g>
+      ))}
+      {boxes.map((i) => {
+        const row = Math.floor(i / cols);
+        const col = i % cols;
+        const x = 6 + col * 39.6;
+        const y = 52 + row * 58;
+        const hand = i < 77;
+        return (
+          <g key={i} transform={`translate(${x} ${y})`}>
+            <rect x="0" y="-34" width="32" height="34" rx="1.5" fill={hand ? "#c99459" : "#1f8f81"} stroke="#10231f" strokeWidth="1.5" />
+            <rect x="0" y="-34" width="32" height="6" fill={hand ? "#dcb27c" : "#3fa596"} stroke="#10231f" strokeWidth="1.5" />
+            {hand ? <path d="M7 -17c4-2 8 2 12 0s5-1 6 0" fill="none" stroke="#10231f" strokeWidth="1.4" strokeLinecap="round" /> : <rect x="8" y="-20" width="16" height="7" fill="#f1e3bf" />}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function Problem() {
+  return (
+    <section id="masalah" className={cx(WRAP, "scroll-mt-6 pt-24")}>
+      <SectionHead title="Stok di rak dan stok di buku jarang sama.">
+        Barang keluar lebih cepat dari catatannya. Saat pemilik sadar ada yang habis, pelanggan sudah pulang dengan tangan kosong.
+      </SectionHead>
+      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+        <figure>
+          <HandLedger />
+          <figcaption className="mt-5 max-w-[60ch]">
+            <p className="font-display text-[clamp(26px,2.4vw,38px)] font-bold leading-[1.1]">
+              77 dari 100 UMKM masih mencatat keuangannya dengan tangan.
+            </p>
+            <p className="mt-3 text-[14px] leading-6 text-muted">
+              Business Fitness Index 2024 dari OCBC dan NielsenIQ, diberitakan{" "}
+              <a className="underline underline-offset-2 hover:text-ink" href="https://money.kompas.com/read/2025/11/21/154704826/77-persen-umkm-masih-catat-manual-mekari-jurnal-dan-ocbc-hadirkan-integrasi" target="_blank" rel="noopener noreferrer">
+                Kompas, 21 Nov 2025
+              </a>
+              . Angka ini tentang pembukuan, bukan stok; survei nasional untuk pencatatan stok belum kami temukan.
+            </p>
+          </figcaption>
+        </figure>
+        <div className="border-t-2 border-ink pt-5">
+          <h3 className="font-display text-[21px] font-bold">Yang ditemukan di toko-toko kecil</h3>
+          <p className="mt-2 text-[15px] leading-6 text-muted">
+            Studi kasus UMKM mencatat hal yang sama berulang: selisih antara stok fisik dan catatan, laporan yang terlambat, dan buku yang
+            hilang atau salah tulis.
+          </p>
+          <p className="mt-3 text-[13px] leading-5 text-muted">
+            <a className="underline underline-offset-2 hover:text-ink" href="https://ejurnal.kampusakademik.co.id/index.php/jiem/article/download/13260/10932/44506" target="_blank" rel="noopener noreferrer">Kampus Akademik</a>,{" "}
+            <a className="underline underline-offset-2 hover:text-ink" href="https://jurnal.itsm.ac.id/index.php/jakuma/article/download/1886/1355/" target="_blank" rel="noopener noreferrer">ITSM</a>,{" "}
+            <a className="underline underline-offset-2 hover:text-ink" href="https://openjournal.unpam.ac.id/index.php/ESIT/article/view/56230" target="_blank" rel="noopener noreferrer">Unpam</a>. Ini studi satu toko, bukan angka nasional.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function TwoApps() {
   return (
     <section id="web-dan-mobile" className={cx(WRAP, "scroll-mt-6 pt-24")}>
@@ -242,9 +313,9 @@ function Feature({ n, title, body, children, flip }: { n: string; title: string;
 function Features({ data }: { data: LandingData }) {
   return (
     <section id="fitur" className={cx(WRAP, "scroll-mt-6 pt-28")}>
-      <SectionHead title="Tiga pekerjaan pagi yang dibuat cepat.">
-        Inventa tidak berusaha punya fitur paling banyak. Ia mengerjakan tiga hal yang paling sering ditunda pemilik usaha kecil, dan
-        mengerjakannya dengan teliti.
+      <SectionHead title="Setiap celah di buku stok, satu pekerjaan pagi.">
+        Catatan yang tertinggal, barang yang lewat tanggal, dan angka yang tidak bisa dijelaskan. Inventa menutup masing-masing dengan
+        satu tugas di daftar pagi, lengkap dengan nilai Rupiahnya.
       </SectionHead>
 
       <div className="mt-14">
