@@ -250,3 +250,18 @@
     display: none;
   }
 }
+
+/* Page loader: kraft boxes land on the shelf one by one and the price tag
+   is hung, shown between pages. */
+.pl { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--pl-bg); color: var(--pl-ink); font-size: 0.9375rem; line-height: 1.4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s ease, visibility 0s linear .22s; }
+.pl.is-on, .pl-on .pl { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .18s ease; }
+.pl.is-on { transition-delay: .08s; }
+.pl svg { display: block; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .pl, .pl * { animation: none !important; transition: none !important; } }
+.pl { --pl-bg: #0a2c28; --pl-ink: #ece8dc; font-family: var(--font-sans); font-weight: 600; }
+.pl-box { animation: pl-box 2s cubic-bezier(.3, 0, .2, 1) infinite; }
+.pl-b2 { animation-delay: .18s; }
+.pl-b3 { animation-delay: .36s; }
+.pl-tag { transform-box: fill-box; transform-origin: top center; animation: pl-tag 2s ease-in-out infinite; }
+@keyframes pl-box { 0% { transform: translateY(-46px); opacity: 0; } 12% { opacity: 1; } 24% { transform: translateY(0); } 28% { transform: translateY(-3px); } 32%, 82% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+@keyframes pl-tag { 0%, 40% { transform: rotate(-24deg); } 55% { transform: rotate(8deg); } 65%, 100% { transform: rotate(0); } }
