@@ -15,7 +15,7 @@ export interface LandingData {
   totalImpact: number;
   byKind: { kind: DailyTask["kind"]; count: number; impact: number }[];
   order: { supplierName: string; contactName: string | null; lines: { name: string; qty: number; unit: string }[]; message: string };
-  trace: { productName: string; sku: string; unit: string; onHand: number; rows: { date: string; label: string; delta: number; balance: number }[] };
+  trace: { productName: string; sku: string; unit: string; onHand: number; rows: { gap: boolean; date: string; label: string; delta: number; balance: number }[] };
   demo: {
     productName: string;
     unit: string;
@@ -83,7 +83,7 @@ async function build(): Promise<LandingData> {
         )
         SELECT occurred_at::date::text AS day, type, issue_reason, delta,
                sum(delta) OVER (ORDER BY occurred_at, id) AS balance
-        FROM m ORDER BY occurred_at DESC, id DESC LIMIT 6`);
+        FROM m ORDER BY occurred_at DESC, id DESC LIMIT 60`);
       const demand = await tx.execute<{ day: string; qty_out: string }>(sql`
         SELECT day::text AS day, qty_out FROM daily_demand
         WHERE product_id = ${oil.id} AND day >= ${addDays(DEMO_TODAY, -28)}::date AND day < ${DEMO_TODAY}::date
@@ -116,7 +116,10 @@ async function build(): Promise<LandingData> {
         sku: oil.sku,
         unit: oil.baseUnit,
         onHand: oil.onHand,
-        rows: trace.map((r) => ({
+        // The newest lines, plus the last delivery if it is further back,
+        // so the card shows stock coming in as well as going out.
+        rows: pickTrace(trace).map((r) => ({
+          gap: r.gap,
           date: r.day,
           label: LABEL[r.type === "issue" ? (r.issue_reason ?? "sale") : r.type] ?? r.type,
           delta: Number(r.delta),
@@ -157,4 +160,11 @@ async function build(): Promise<LandingData> {
   } finally {
     await db.client.close();
   }
+}
+
+function pickTrace<T extends { type: string }>(rows: T[]): (T & { gap: boolean })[] {
+  const plain = rows.map((r) => ({ ...r, gap: false }));
+  const delivery = rows.findIndex((r) => r.type !== "issue");
+  if (delivery < 0 || delivery < 5) return plain.slice(0, 5);
+  return [...plain.slice(0, 3), { ...plain[delivery]!, gap: true }];
 }

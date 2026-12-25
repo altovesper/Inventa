@@ -362,30 +362,29 @@ function Features({ data }: { data: LandingData }) {
             </>
           }
         >
-          <div className="grid gap-6 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] sm:items-start">
-            <div className="slip rotate-[-1.2deg] px-6 pb-6 pt-8 shadow-[0_0_0_1px_#e3dccb,0_18px_30px_-22px_#10231f80]">
-              <p className="flex justify-between font-mono text-[11.5px] font-semibold uppercase tracking-[0.05em] text-faint">
-                <span>Nota pesanan</span>
-                <span>PO-2026-0042</span>
-              </p>
-              <p className="mt-3 font-display text-[22px] font-bold leading-tight">{data.order.supplierName}</p>
-              <div className="mt-4 border-y-[1.5px] border-dashed border-[#b9b29f] py-2.5 font-mono text-[13px]">
-                {data.order.lines.map((l) => (
-                  <p key={l.name} className="flex justify-between gap-3 py-0.5">
-                    <span className="truncate">{l.name}</span>
-                    <span className="shrink-0 font-semibold">
-                      {formatNumber(l.qty)} {l.unit}
-                    </span>
-                  </p>
-                ))}
-              </div>
-              <p className="mt-3 text-[12.5px] text-muted">WhatsApp hanya membuka draf; pengguna yang menekan kirim.</p>
+          {/* The order draft as the web app shows it: one card in the same family as the work list. */}
+          <div className="sheet overflow-hidden">
+            <div className="flex items-baseline justify-between gap-4 px-6 pb-3 pt-5">
+              <p className="font-display text-[21px] font-bold">Pesanan ke {data.order.supplierName}</p>
+              <p className="font-mono text-[12.5px] text-muted">PO-2026-0042</p>
             </div>
-            <div className="rounded-[6px] bg-[#e7ddd0] p-4">
-              <p className="mb-2 text-center text-[11.5px] text-[#6b6257]">{data.order.contactName ?? data.order.supplierName}</p>
-              <pre className="ml-6 whitespace-pre-wrap rounded-[6px] rounded-tr-none bg-[#d9f2c4] px-4 py-3 font-sans text-[13.5px] leading-[21px] text-ink shadow-[0_1px_0_#b8cfa6]">
-                {data.order.message}
-              </pre>
+            <ul>
+              {data.order.lines.map((l) => (
+                <li key={l.name} className="flex h-[52px] items-center justify-between gap-4 border-t border-line-soft px-6">
+                  <span className="truncate font-display text-[17px] font-bold">{l.name}</span>
+                  <span className="shrink-0 font-display text-[19px] font-bold tabular">
+                    {formatNumber(l.qty)} <span className="text-[15px] font-semibold text-muted">{l.unit}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="border-t border-line bg-paper px-6 py-5">
+              <p className="text-[13px] font-semibold text-muted">Draf pesan untuk {data.order.contactName ?? data.order.supplierName}</p>
+              <p className="mt-2 whitespace-pre-line border-l-[3px] border-teal pl-4 text-[15px] leading-6 text-ink">{data.order.message}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t-2 border-ink px-6 py-4">
+              <span className="btn h-10 border-teal bg-teal px-4 text-[14.5px] text-cream">Buka di WhatsApp</span>
+              <span className="text-[13.5px] text-muted">Pesan belum terkirim sampai kamu menekan kirim di WhatsApp.</span>
             </div>
           </div>
         </Feature>
@@ -417,7 +416,7 @@ function StockCard({ data }: { data: LandingData }) {
       <span aria-hidden className="absolute left-1/2 top-3 size-3 -translate-x-1/2 rounded-full bg-paper shadow-[inset_0_1px_2px_#0003]" />
       <div className="flex items-end justify-between border-b-2 border-[#8a3c2a] pb-2">
         <div>
-          <p className="font-mono text-[11.5px] font-bold tracking-[0.18em] text-[#8a3c2a]">KARTU STOK</p>
+          <p className="font-mono text-[12px] font-bold text-[#8a3c2a]">Kartu stok</p>
           <p className="mt-1 font-display text-[22px] font-bold">{data.trace.productName}</p>
         </div>
         <p className="text-right font-mono text-[12px] text-muted">
@@ -429,26 +428,31 @@ function StockCard({ data }: { data: LandingData }) {
       <table className="w-full text-[13.5px]">
         <thead>
           <tr className="border-b border-[#8a3c2a]/50 text-[#8a3c2a]">
-            <th className="py-2 text-left font-mono text-[11px] font-semibold">TANGGAL</th>
-            <th className="py-2 text-left font-mono text-[11px] font-semibold">KETERANGAN</th>
-            <th className="py-2 text-right font-mono text-[11px] font-semibold">MASUK</th>
-            <th className="py-2 text-right font-mono text-[11px] font-semibold">KELUAR</th>
-            <th className="py-2 text-right font-mono text-[11px] font-semibold">SISA</th>
+            <th className="py-2 text-left font-mono text-[11.5px] font-semibold">Tanggal</th>
+            <th className="py-2 text-left font-mono text-[11.5px] font-semibold">Keterangan</th>
+            <th className="py-2 text-right font-mono text-[11.5px] font-semibold">Masuk</th>
+            <th className="py-2 text-right font-mono text-[11.5px] font-semibold">Keluar</th>
+            <th className="py-2 text-right font-mono text-[11.5px] font-semibold">Sisa</th>
           </tr>
         </thead>
         <tbody>
-          {data.trace.rows.slice(0, 5).map((r, i) => (
-            <tr key={i} className="h-[38px] border-b border-[#c9bfa0]/70">
+          {data.trace.rows.slice(0, 5).flatMap((r, i) => [
+            r.gap ? (
+              <tr key={`gap-${i}`} className="h-[26px] border-b border-[#c9bfa0]">
+                <td colSpan={5} className="text-center font-mono text-[12px] text-muted">beberapa penjualan sebelumnya</td>
+              </tr>
+            ) : null,
+            <tr key={i} className={cx("h-[38px] border-b border-[#c9bfa0]", r.delta > 0 && "bg-teal-soft")}>
               <td className="font-mono text-[12px] text-muted">{formatDate(r.date)}</td>
               <td>{r.label}</td>
               <td className="text-right font-mono tabular text-teal">{r.delta > 0 ? formatNumber(r.delta) : ""}</td>
               <td className="text-right font-mono tabular">{r.delta < 0 ? formatNumber(-r.delta) : ""}</td>
               <td className="text-right font-display text-[16px] font-bold tabular">{formatNumber(r.balance)}</td>
-            </tr>
-          ))}
+            </tr>,
+          ])}
         </tbody>
       </table>
-      <p className="mt-3 font-hand text-[17px] font-bold text-rust">baris lama tidak bisa diubah, koreksi = baris baru</p>
+      <p className="mt-3 font-hand text-[18px] font-bold text-rust">Salah catat? Tulis baris baru, jangan dicoret.</p>
     </div>
   );
 }
