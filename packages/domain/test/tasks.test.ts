@@ -217,16 +217,14 @@ describe("purchase orders", () => {
       senderName: "Hendra",
     });
     expect(text).toMatchInlineSnapshot(`
-      "Halo Bu Lina,
-      Toko Sumber Rejeki mau pesan barang berikut (PO-2026-0042):
+      "Halo Bu Lina, saya Hendra dari Toko Sumber Rejeki.
+      Mau pesan untuk PO-2026-0042:
 
-      1. Kecap Manis 520 ml (KECAP): 2 dus
-      2. Mi Goreng (MIE): 4 dus
+      1. Kecap Manis 520 ml, 2 dus
+      2. Mi Goreng, 4 dus
 
       Bisa dikirim paling lambat Rab, 23 Des 2026?
-      Mohon kabari bila ada yang kosong atau harganya berubah. Terima kasih.
-
-      Hendra"
+      Kalau ada yang kosong atau harganya berubah, tolong kabari dulu ya. Terima kasih."
     `);
     const link = whatsappLink(suppliers[0]!.whatsappPhone, text);
     expect(link.startsWith("https://wa.me/6281234567890?text=Halo%20Bu%20Lina")).toBe(true);

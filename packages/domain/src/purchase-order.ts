@@ -86,18 +86,19 @@ export function whatsappMessage(
   draft: Pick<PurchaseOrderDraft, "lines" | "expectedOn">,
   ctx: { businessName: string; orderNumber: string; contactName: string | null; senderName: string },
 ): string {
-  const greeting = ctx.contactName ? `Halo ${ctx.contactName},` : "Halo,";
-  const lines = draft.lines.map((l, i) => `${i + 1}. ${l.name} (${l.sku}): ${formatNumber(l.qty)} ${l.unit}`);
+  // Written the way an owner texts a supplier: who is asking, the list in
+  // the supplier's units, the date, and a polite ask to flag changes. Store
+  // SKUs are left out because the supplier does not know them.
+  const hello = ctx.contactName ? `Halo ${ctx.contactName},` : "Halo,";
+  const lines = draft.lines.map((l, i) => `${i + 1}. ${l.name}, ${formatNumber(l.qty)} ${l.unit}`);
   return [
-    greeting,
-    `${ctx.businessName} mau pesan barang berikut (${ctx.orderNumber}):`,
+    `${hello} saya ${ctx.senderName} dari ${ctx.businessName}.`,
+    `Mau pesan untuk ${ctx.orderNumber}:`,
     "",
     ...lines,
     "",
     `Bisa dikirim paling lambat ${formatDate(draft.expectedOn, { weekday: true })}?`,
-    "Mohon kabari bila ada yang kosong atau harganya berubah. Terima kasih.",
-    "",
-    ctx.senderName,
+    "Kalau ada yang kosong atau harganya berubah, tolong kabari dulu ya. Terima kasih.",
   ].join("\n");
 }
 
