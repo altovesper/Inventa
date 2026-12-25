@@ -96,8 +96,8 @@ export function ShelfScene({ variant, products, tasks, selectedKey, onSelect, la
 
         {cfg.boards.map((by, shelf) => (
           <g key={shelf}>
-            {placed.filter((p) => p.shelf === shelf).map((p) => (
-              <Goods key={p.id} item={p} base={by} k={cfg.k} variant={variant} onSelect={onSelect} onHover={setHover} />
+            {placed.filter((p) => p.shelf === shelf).map((p, i) => (
+              <Goods key={p.id} item={p} base={by} k={cfg.k} variant={variant} order={shelf * 6 + i} onSelect={onSelect} onHover={setHover} />
             ))}
           </g>
         ))}
@@ -229,6 +229,7 @@ function Goods({
   base,
   k,
   variant,
+  order = 0,
   onSelect,
   onHover,
 }: {
@@ -238,6 +239,7 @@ function Goods({
   variant: Variant;
   onSelect?: (key: string) => void;
   onHover: (key: string | null) => void;
+  order?: number;
 }) {
   const w = item.width / k;
   const first = item.tasks[0];
@@ -252,11 +254,14 @@ function Goods({
       onMouseLeave={first ? () => onHover(null) : undefined}
       style={{ cursor: interactive ? "pointer" : undefined }}
     >
+      {/* On the hero the goods are set on the shelf one by one as the page opens. */}
+      <g className={variant === "hero" ? "goods-land" : undefined} style={variant === "hero" ? { animationDelay: `${180 + order * 80}ms` } : undefined}>
       {item.empty ? <Gap w={w} label={variant === "strip" ? `${item.label} habis` : "habis"} /> : <Shape item={item} w={w} />}
       {expiry ? <Stamp x={w - 96} y={item.shape === "carton" ? (item.fill > 0.55 ? -100 : -62) : -30} text={expiry.expired ? "LEWAT EXP" : `EXP ${ddmm(expiry.dueOn)}`} /> : null}
       {recount && !expiry ? <Sticky x={w - 40} y={-62} text="cek?" small /> : null}
       {variant === "strip" && first ? <Sticky x={2} y={-132} text={String(first.rank)} /> : null}
       {variant === "hero" && item.shelf > 0 && first ? <Sticky x={2} y={-122} text={String(first.rank)} /> : null}
+      </g>
     </g>
   );
 }
