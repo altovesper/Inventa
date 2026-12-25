@@ -26,23 +26,15 @@ export function Landing({ data }: { data: LandingData }) {
       <Hero data={data} />
       <main id="isi">
         <Problem />
+        <ShelfBoard />
         <Features data={data} />
         <Proof data={data} />
         <TwoApps />
+        <ShelfBoard />
         <HowItWorks data={data} />
         <Closing />
       </main>
-      <footer className="border-t border-ink/10">
-        <div className={cx(WRAP, "flex h-16 items-center gap-3 text-[13px] text-muted")}>
-          <ScriptaLogo size={22} tone="ink" />
-          <span>
-            Inventa dibangun oleh <strong className="text-ink">SCRIPTA Team</strong>. Nama usaha dan orang di layar adalah karangan.
-          </span>
-          <a href="https://scripta.web.id" target="_blank" rel="noopener noreferrer" className="ml-auto underline underline-offset-2 hover:text-ink">
-            scripta.web.id
-          </a>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
@@ -242,7 +234,7 @@ function Problem() {
 
 function TwoApps() {
   return (
-    <section id="web-dan-mobile" className={cx(WRAP, "scroll-mt-6 pt-24")}>
+    <section id="web-dan-mobile" className={cx(WRAP, "scroll-mt-6 py-24")}>
       <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] xl:items-end">
         <SectionHead title="Pemilik di meja, staf di gudang.">
           Dua aplikasi membaca buku stok yang sama. Web untuk memutuskan, ponsel untuk mencatat. Istilah, status, dan warnanya sama
@@ -297,15 +289,13 @@ function TwoApps() {
 
 function Feature({ n, title, body, children, flip }: { n: string; title: string; body: ReactNode; children: ReactNode; flip?: boolean }) {
   return (
-    <div className={cx("grid items-center gap-12 border-t border-ink/12 py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:gap-20", flip && "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]")}>
+    <div className={cx("group grid items-start gap-12 border-t-2 border-steel pb-16 pt-0 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:gap-20", flip && "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]")}>
       <div className={cx(flip && "lg:order-2")}>
-        <p aria-hidden className="font-hand text-[54px] font-bold leading-none text-rust">
-          {n}
-        </p>
-        <h3 className="mt-2 text-[clamp(26px,2.2vw,34px)] font-bold leading-[1.1]">{title}</h3>
+        <PriceTag n={n} />
+        <h3 className="mt-5 text-[clamp(26px,2.2vw,34px)] font-bold leading-[1.1]">{title}</h3>
         <div className="mt-4 max-w-[52ch] space-y-3 text-[16px] leading-7 text-muted">{body}</div>
       </div>
-      <div className={cx(flip && "lg:order-1")}>{children}</div>
+      <div className={cx("lg:pt-12", flip && "lg:order-1")}>{children}</div>
     </div>
   );
 }
@@ -465,31 +455,32 @@ function StockCard({ data }: { data: LandingData }) {
 
 function Proof({ data }: { data: LandingData }) {
   return (
-    <section id="coba" className="mt-12 scroll-mt-6 bg-[#e4dfd1] py-24">
-      <div className={WRAP}>
-        <SectionHead title="Geser stoknya, lihat kapan harus pesan.">
+    <section id="coba" className="wall mt-12 scroll-mt-6">
+      <ShelfBoard flush />
+      <div className={cx(WRAP, "py-24")}>
+        <SectionHead light title="Geser stoknya, lihat kapan harus pesan.">
           Ini fungsi prakiraan yang sama dengan yang dipakai aplikasi, berjalan di halaman ini dengan penjualan 28 hari dari data demo.
           Rata-rata tertimbang (hari terbaru lebih berat) dikalikan faktor hari, lalu stok dijalankan maju hari demi hari sampai habis.
         </SectionHead>
-        <div className="mt-10">
+        <div className="mt-10 text-ink">
           <ForecastDemo demo={data.demo} today={data.today} />
         </div>
 
         <div className="mt-20 grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]">
           <div>
-            <h3 className="text-[clamp(26px,2.2vw,34px)] font-bold leading-[1.1]">Tiga usaha, tiga rak yang dikunci terpisah.</h3>
-            <p className="mt-3 max-w-[52ch] text-[16px] leading-7 text-muted">
+            <h3 className="text-[clamp(26px,2.2vw,34px)] font-bold leading-[1.1] text-cream">Tiga usaha, tiga rak yang dikunci terpisah.</h3>
+            <p className="mt-3 max-w-[52ch] text-[16px] leading-7 text-cream-dim">
               Isolasi tidak dijaga oleh kode aplikasi saja, tetapi oleh Row-Level Security di Postgres. Uji di samping dijalankan terhadap
               basis data sungguhan setiap kali halaman ini dibuat: tiap usaha mencoba membaca, menulis, dan mengubah data usaha lain.
             </p>
             <p className="mt-6 flex items-baseline gap-3">
-              <span className="font-display text-[52px] font-bold leading-none text-teal tabular">
+              <span className="font-display text-[52px] font-bold leading-none text-price tabular">
                 {data.isolation.passed}/{data.isolation.total}
               </span>
-              <span className="text-[15px] text-muted">uji lulus, tidak ada baris yang bocor</span>
+              <span className="text-[15px] text-cream-dim">uji lulus, tidak ada baris yang bocor</span>
             </p>
           </div>
-          <div className="sheet overflow-hidden">
+          <div className="sheet overflow-hidden text-ink">
             <table className="w-full text-[14px]">
               <caption className="sr-only">Contoh uji isolasi</caption>
               <thead>
@@ -519,6 +510,7 @@ function Proof({ data }: { data: LandingData }) {
           </div>
         </div>
       </div>
+      <ShelfBoard flush />
     </section>
   );
 }
@@ -628,3 +620,70 @@ function Closing() {
   );
 }
 
+/** A run of the hero's angle-iron shelf board, edge to edge, used where one
+ * part of the page ends and the next begins. */
+function ShelfBoard({ flush }: { flush?: boolean }) {
+  return <div aria-hidden className={cx("shelf-board", !flush && "my-0")} />;
+}
+
+/** The yellow shelf price tag, hung on a cord from the steel rule above. */
+function PriceTag({ n }: { n: string }) {
+  return (
+    <span aria-hidden className="relative block h-[86px] w-[64px]">
+      <span className="absolute left-1/2 top-0 h-[34px] w-[2px] -translate-x-1/2 bg-steel" />
+      <span className="price-tag absolute left-0 top-[30px] flex h-[52px] w-[64px] origin-top items-end justify-center bg-price pb-1.5 font-display text-[30px] font-bold leading-none text-ink shadow-[3px_3px_0_#10231f]">
+        <span className="absolute left-1/2 top-[6px] size-[7px] -translate-x-1/2 rounded-full bg-paper ring-[1.5px] ring-ink" />
+        {n}
+      </span>
+    </span>
+  );
+}
+
+const FOOT: [string, [string, string][]][] = [
+  ["Coba", [["/app", "Buka demo"], ["/app/kafe-teduh/panduan", "Panduan"], ["#coba", "Hitung prakiraan"]]],
+  ["Pelajari", [["#masalah", "Masalah"], ["#fitur", "Solusi"], ["#cara-kerja", "Cara kerja"]]],
+  ["Tentang", [["https://scripta.web.id", "SCRIPTA Team"], ["https://github.com/altovesper/Inventa", "Kode sumber"]]],
+];
+
+function Footer() {
+  return (
+    <footer className="bg-wall-deep text-cream">
+      <div className={cx(WRAP, "grid gap-12 py-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]")}>
+        <div>
+          <Link href="/" className="flex items-center gap-2.5">
+            <InventaMark size={30} />
+            <span className="font-display text-[22px] font-semibold">Inventa</span>
+          </Link>
+          <p className="mt-4 max-w-[38ch] text-[15px] leading-6 text-cream-dim">Rak yang tahu apa yang kurang, dan pesanan yang siap dikirim ke pemasok.</p>
+          <Link href="/app" className="btn mt-6 h-11 border-price bg-price px-5 text-[15px] text-ink hover:bg-[#f6d873]">
+            Buka demo
+          </Link>
+        </div>
+        <nav aria-label="Tautan kaki" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          {FOOT.map(([head, links]) => (
+            <div key={head}>
+              <p className="font-display text-[17px] font-semibold">{head}</p>
+              <ul className="mt-3 space-y-2 text-[14.5px] text-cream-dim">
+                {links.map(([href, label]) => (
+                  <li key={href}>
+                    <a href={href} className="hover:text-cream" {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+      <div className="border-t border-white/10">
+        <div className={cx(WRAP, "flex flex-wrap items-center gap-3 py-5 text-[13px] text-cream-dim")}>
+          <ScriptaLogo size={22} tone="bare" />
+          <span>
+            Inventa dibangun oleh <strong className="text-cream">SCRIPTA Team</strong>. Nama usaha dan orang di layar adalah karangan.
+          </span>
+        </div>
+      </div>
+    </footer>
+  );
+}
